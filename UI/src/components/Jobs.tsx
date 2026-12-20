@@ -1,0 +1,214 @@
+import { useEffect, useMemo, useState } from 'react';
+import type { Job, Payment } from '../types';
+import { useStore, jobStatusFlow } from '../store';
+import { formatINR, uid, formatDate } from '../lib';
+import { Badge, Button, EmptyState, Field, Modal, Pagination, Select, TextInput } from './ui';
+import { paymentModes } from '../demo';
+import { Plus } from 'lucide-react';
+
+export default function Jobs() {
+  const { state, updateJob } = useStore();
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [editing, setEditing] = useState<Job | null>(null);
+
+  const clientName = (id: string) => {
+    const c = state.clients.find((x) => x.id === id);
+    return c ? (c.type === 'B2B' ? c.businessName : c.name) : '—';
+  };
+
+  const filtered = useMemo(
+    () => state.jobs.filter((j) => statusFilter === 'All' || j.status === statusFilter),
+    [state.jobs, statusFilter]
+  );
+
+  useEffect(() => {
+    setPage(1);
+  }, [statusFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const paginatedJobs = useMemo(
+    () => filtered.slice((safePage - 1) * pageSize, safePage * pageSize),
+    [filtered, safePage, pageSize]
+  );
+
+  const pending = state.jobs.filter((j) => j.status === 'Pending').length;
+  const confirmed = state.jobs.filter((j) => j.status === 'Confirmed').length;
+  const balanceDue = state.jobs.reduce(
+    (s, j) => s + (j.amount - j.payments.reduce((p, x) => p + x.amount, j.advance)), 0
+  );
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold text-slate-900">Jobs</h1>
+          <p className="text-sm text-slate-500">Move tracking and payments</p>
+        </div>
+        <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="!w-44">
+          {['All', ...jobStatusFlow].map((s) => <option key={s}>{s}</option>)}
+        </Select>
+      </div>
+
+      <div className="mt-4 grid gap-4 sm:grid-cols-3">
+        <StatCard label="Pending" value={String(pending)} />
+        <StatCard label="Confirmed" value={String(confirmed)} />
+        <StatCard label="Balance due" value={formatINR(Math.max(0, balanceDue))} />
+      </div>
+
+      <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white">
+        {filtered.length === 0 ? (
+          <div className="p-6"><EmptyState title="No jobs" hint="Confirm a quotation to create a job." /></div>
+        ) : (
+          <>
+          <table className="w-full text-left text-sm">
+            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+              <tr>
+                <th className="px-5 py-3 font-medium">Job</th>
+                <th className="px-5 py-3 font-medium">Client</th>
+                <th className="px-5 py-3 font-medium">Route</th>
+                <th className="px-5 py-3 font-medium">Movement date</th>
+                <th className="px-5 py-3 font-medium">Balance</th>
+                <th className="px-5 py-3 font-medium">Status</th>
+                <th className="px-5 py-3" />
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {paginatedJobs.map((j) => {
+                const paid = j.payments.reduce((p, x) => p + x.amount, j.advance);
+                const bal = j.amount - paid;
+                return (
+                  <tr key={j.id} className="hover:bg-slate-50 transition-colors">
+                    <td className="px-5 py-3 font-medium text-teal-800">{j.number}</td>
+                    <td className="px-5 py-3 text-slate-700">{clientName(j.clientId)}</td>
+                    <td className="px-5 py-3 text-slate-600">{j.fromAddress.split(',')[0]} → {j.toAddress.split(',')[0]}</td>
+                    <td className="px-5 py-3 text-slate-600">{formatDate(j.movementDate)}</td>
+                    <td className={`px-5 py-3 font-medium ${bal > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
+                      {formatINR(Math.max(0, bal))}
+                    </td>
+                    <td className="px-5 py-3">
+                      <Badge color={j.status === 'Completed' ? 'green' : j.status === 'Cancelled' ? 'red' : 'amber'}>{j.status}</Badge>
+                    </td>
+                    <td className="px-5 py-3 text-right">
+                      <Button variant="ghost" onClick={() => setEditing({ ...j, payments: [...j.payments] })}>Manage</Button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          <Pagination
+            page={safePage}
+            pageSize={pageSize}
+            total={filtered.length}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+          />
+          </>
+        )}
+      </div>
+
+      <Modal open={!!editing} title={`Job ${editing?.number ?? ''}`} onClose={() => setEditing(null)} wide>
+        {editing && (
+          <JobForm
+            job={editing}
+            onChange={setEditing}
+            onSave={() => { updateJob(editing); setEditing(null); }}
+          />
+        )}
+      </Modal>
+    </div>
+  );
+}
+
+export function StatCard({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-5">
+      <p className="text-xs font-medium uppercase tracking-wide text-slate-400">{label}</p>
+      <p className="mt-1 text-2xl font-semibold text-slate-900">{value}</p>
+    </div>
+  );
+}
+
+function JobForm({ job, onChange, onSave }: { job: Job; onChange: (j: Job) => void; onSave: () => void }) {
+  const { state } = useStore();
+  const j = job;
+  const paid = j.payments.reduce((p, x) => p + x.amount, j.advance);
+  const balance = j.amount - paid;
+
+  const addPayment = () => {
+    const p: Payment = { id: uid(), date: new Date().toISOString().slice(0, 10), amount: 0, mode: 'Cash', reference: '' };
+    onChange({ ...j, payments: [...j.payments, p] });
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Field label="Amount (₹)">
+          <TextInput type="number" value={j.amount} onChange={(e) => onChange({ ...j, amount: +e.target.value })} />
+        </Field>
+        <Field label="Advance (₹)">
+          <TextInput type="number" value={j.advance} onChange={(e) => onChange({ ...j, advance: +e.target.value })} />
+        </Field>
+        <Field label="Balance">
+          <div className={`rounded-lg px-3 py-2 text-sm font-semibold ${balance > 0 ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}`}>
+            {formatINR(Math.max(0, balance))}
+          </div>
+        </Field>
+        <Field label="Supervisor">
+          <Select value={j.supervisor} onChange={(e) => onChange({ ...j, supervisor: e.target.value })}>
+            <option value="">Assign…</option>
+            {state.employees.map((e) => <option key={e.id} value={e.name}>{e.name} — {e.designation}</option>)}
+          </Select>
+        </Field>
+        <Field label="Status">
+          <Select value={j.status} onChange={(e) => onChange({ ...j, status: e.target.value as Job['status'] })}>
+            {jobStatusFlow.map((s) => <option key={s}>{s}</option>)}
+          </Select>
+        </Field>
+        <Field label="Vehicle">
+          <Select value={j.vehicleName} onChange={(e) => onChange({ ...j, vehicleName: e.target.value })}>
+            <option value="">Select…</option>
+            {state.vehicles.map((v) => <option key={v.id} value={v.name}>{v.name}</option>)}
+          </Select>
+        </Field>
+      </div>
+
+      <div>
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-slate-800">Payments</h3>
+          <Button variant="secondary" onClick={addPayment}><Plus className="h-4 w-4" /> Add payment</Button>
+        </div>
+        <div className="mt-3 space-y-2">
+          {j.payments.map((p) => (
+            <div key={p.id} className="grid grid-cols-12 items-center gap-2">
+              <TextInput type="date" className="col-span-3" value={p.date}
+                onChange={(e) => onChange({ ...j, payments: j.payments.map((x) => x.id === p.id ? { ...x, date: e.target.value } : x) })} />
+              <TextInput type="number" className="col-span-3" placeholder="Amount" value={p.amount || ''}
+                onChange={(e) => onChange({ ...j, payments: j.payments.map((x) => x.id === p.id ? { ...x, amount: +e.target.value } : x) })} />
+              <Select className="col-span-3" value={p.mode}
+                onChange={(e) => onChange({ ...j, payments: j.payments.map((x) => x.id === p.id ? { ...x, mode: e.target.value } : x) })}>
+                {paymentModes.map((m) => <option key={m}>{m}</option>)}
+              </Select>
+              <TextInput className="col-span-2" placeholder="Reference" value={p.reference}
+                onChange={(e) => onChange({ ...j, payments: j.payments.map((x) => x.id === p.id ? { ...x, reference: e.target.value } : x) })} />
+              <div className="col-span-1 text-right">
+                <button
+                  onClick={() => onChange({ ...j, payments: j.payments.filter((x) => x.id !== p.id) })}
+                  className="text-slate-400 hover:text-rose-600"
+                >✕</button>
+              </div>
+            </div>
+          ))}
+          {j.payments.length === 0 && <p className="text-sm text-slate-500">No payments recorded yet. The advance counts separately.</p>}
+        </div>
+      </div>
+
+      <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+        <Button onClick={() => { onSave(); }}>Save job</Button>
+      </div>
+    </div>
+  );
+}

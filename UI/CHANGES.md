@@ -1,0 +1,70 @@
+# MoveRelaxed — Repository & Change Summary
+
+This document summarizes **all features available in the repository** and **all recent enhancements** completed in `UI/`.
+
+---
+
+## 1. Repository Overview
+
+- **`UI/`** — Vite + React 18 + TypeScript + Tailwind CSS frontend for **MoveRelaxed** (multi-tenant packers & movers SaaS).
+- **`UI/packers-movers-saas-user-stories.md`** — Full v1 product specification & epics (US-1.1 through US-7.10).
+- **`UI/API_DOC.md`** — REST API documentation (v1) aligned with the UI.
+- **`API/`** — Placeholder directory for backend implementation.
+
+### Core Modules Available in `UI/src/`
+
+| Module | File(s) | Capabilities |
+|---|---|---|
+| App Shell & Routing | `src/App.tsx`, `src/components/Shell.tsx` | Login / Onboarding / App state switching, sidebar navigation, cross-screen navigation event (`goto-quotation` with preselected client) |
+| Auth & Onboarding | `src/components/Login.tsx`, `src/components/Onboarding.tsx` | Demo login and company registration flow |
+| Dashboard | `src/components/Dashboard.tsx` | Summary KPIs for clients, quotations, jobs, upcoming moves, balance due |
+| Clients | `src/components/Clients.tsx` | B2B/B2C client creation/edit modal, search & type tabs, **paginated table view**, per-row **Generate quote** action, Client Detail modal (Quotations / Jobs / Communication tabs) |
+| Quotations | `src/components/Quotations.tsx`, `src/components/ClientSearchSelect.tsx` | 5-step Quotation Wizard (Client, Movement, Inventory & Vehicle, Pricing, Terms & Review), **debounced searchable client dropdown**, manual CFT + auto-suggested vehicle with utilization %, lump-sum / itemised breakup pricing, **paginated table view**, WhatsApp / Email share modal |
+| PDF Generation & Viewer | `src/lib/pdf-engine.ts`, `src/components/pdf/QuotationPdfDocument.tsx`, `src/components/pdf/QuotationPdfModal.tsx` | Client-side WASM PDF generation via **pdfcn** + **Forme** (`@formepdf/react`, `@formepdf/core`), live interactive preview modal, theme & layout switching, UPI payment QR code, optional CFT inventory Page 2, diagonal watermark, direct PDF download & print |
+| Jobs & Payments | `src/components/Jobs.tsx` | Status filter, summary cards (Pending / Confirmed / Balance due), **paginated table view**, supervisor assignment, vehicle update, multi-entry payment tracking |
+| Admin Configuration | `src/components/Admin.tsx` | Tabs for Company, Bank, **PDF Template**, Vehicles, Items & Categories, Charge Heads, Terms Sets, Employees |
+| State & Helpers | `src/store.tsx`, `src/types.ts`, `src/demo.ts`, `src/lib.ts`, `src/components/ui.tsx` | React Context store with demo data, INR formatting, Indian amount-in-words, CFT/vehicle/quotation total calculations, shared UI primitives including `Pagination` |
+
+---
+
+## 2. Recent Changes Completed
+
+### A. PDF Viewer & Download Enhancement (`pdfcn` + Forme WASM)
+- **Dependencies added** in `UI/package.json`: `@formepdf/react`, `@formepdf/core`, `qrcode`, `@types/qrcode`.
+- **Extracted `pdfcn` Forme registry components & themes** into `UI/src/components/pdf/`, `UI/src/lib/`, and `UI/src/types/` (including `page-header`, `page-footer`, `page-number`, `page-break`, `heading`, `text`, `badge`, `card`, `divider`, `key-value`, `table`, `section`, `stack`, `signature`, `qrcode`, `watermark`, `keep-together`, `alert`, plus `professional`, `modern`, `corporate`, `forest`, `minimal` theme presets).
+- **Bundled NotoSans fonts** (`UI/public/fonts/NotoSans-Regular.ttf` and `NotoSans-Bold.ttf`) so the Indian Rupee symbol (`₹`) renders natively in generated PDFs.
+- **Created `UI/src/lib/pdf-engine.ts`**: Lazily initializes Forme WASM via `@formepdf/core/worker`, caches font bytes, provides 6 PDF theme presets (`MoveRelaxed Teal`, `Professional`, `Modern`, `Corporate`, `Forest`, `Minimal`), and exports download/print/formatting helpers.
+- **Created `UI/src/components/pdf/QuotationPdfDocument.tsx`**: Vector A4 quotation template with branded header, GSTIN/PAN strip, status badge, addressee card, quotation summary, movement/vehicle card, lump-sum or breakup charges table, totals & amount in words, bank details with scannable **UPI QR code**, side-by-side Terms & Conditions + signatory block, optional diagonal watermark, fixed footer (`Page X of Y`), and optional **Page 2 CFT inventory & vehicle utilization sheet**.
+- **Created `UI/src/components/pdf/QuotationPdfModal.tsx`**: Live iframe PDF preview modal with template switch (`Letter` / `Detailed + CFT`), theme picker with swatches, section toggles (`Breakup`, `CFT Page`, `Bank`, `UPI QR`, `Watermark`), file size & render time pill, loading/retry states, and **Download PDF / Print / Open / Share / Confirm & create job** actions.
+- **Added `useQuotationPdfDownloader`** for 1-click PDF downloads from the Quotations list and Client Detail → Quotations tab.
+- **Added Admin → PDF Template tab** (`UI/src/components/Admin.tsx`) backed by `PdfSettings` in `types.ts`, `demo.ts`, and `store.tsx`.
+
+### B. Client Form & Table Updates
+- **Removed Address field** from the Add/Edit Client modal (`UI/src/components/Clients.tsx`).
+- **Defaulted Client Source to `Other`** in `blank()` client creation state (`UI/src/components/Clients.tsx`).
+- **Replaced Status column** in the Clients table with a **Generate quote** button column.
+- Clicking **Generate quote** dispatches `goto-quotation` with the `client.id` detail; `UI/src/App.tsx` passes `initialClientId` into `Quotations`, which immediately opens the Quotation Wizard with that client preselected.
+
+### C. Paginated Table Views (Clients, Quotations, Jobs)
+- **Added reusable `Pagination` component** in `UI/src/components/ui.tsx` displaying:
+  - Range summary (`Showing X–Y of Z`)
+  - Rows-per-page selector (`5`, `10`, `20`, `50`)
+  - `Prev`, numbered page window, and `Next` controls
+- **Clients table** (`UI/src/components/Clients.tsx`): Paginated (default `10` rows/page); resets to page `1` when type tab or search changes.
+- **Quotations table** (`UI/src/components/Quotations.tsx`): Paginated (default `10` rows/page); resets to page `1` when status filter or search changes.
+- **Jobs table** (`UI/src/components/Jobs.tsx`): Paginated (default `10` rows/page); resets to page `1` when status filter changes.
+
+### D. Debounced Searchable Client Dropdown in Quotation Wizard
+- **Created `UI/src/components/ClientSearchSelect.tsx`**:
+  - Replaces the static `<Select>` for client selection in step 0 of `QuotationWizard` (`UI/src/components/Quotations.tsx`).
+  - **Debounces input by `300ms`** and calls `searchClientsApi(query, fallbackClients, page, pageSize, signal)` when the user types **more than 3 characters** (`>= 4` chars).
+  - Supports cancellation via `AbortController` to prevent stale race conditions.
+  - Uses `VITE_API_BASE_URL` (`GET /clients?search=...&page=1&pageSize=20`) when configured, with an async in-memory fallback for local/demo mode.
+  - Displays a hint while `1–3` characters are typed, loading spinner during fetch, empty state, and clear button.
+
+### E. API Documentation Updates (`UI/API_DOC.md`)
+- Fixed duplicated/corrupted text that existed inside Section 2 (Clients).
+- Added a unified **Pagination Convention** section (`page`, `pageSize` request params and `{ data, page, pageSize, total, totalPages }` response shape).
+- Updated **Clients**, **Quotations**, **Jobs**, and **Super Admin** list endpoints with pagination parameters and full example responses.
+- Documented the **debounced client search** (`GET /clients?search=...&page=1&pageSize=20` triggered after `> 3` characters).
+- Documented optional `address`, default `source: "Other"`, PDF query options on `GET /quotations/{id}/pdf`, and new `GET/PUT /admin/pdf-settings` endpoint.
