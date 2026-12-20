@@ -200,6 +200,7 @@ export interface AppState {
   bank: BankDetails;
   gstPercent: number;
   perFloorRate: number;
+  discountPresets: number[];
   quotePrefix: string;
   quotationSeq: number;
   jobSeq: number;

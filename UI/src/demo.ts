@@ -27,6 +27,7 @@ export const demoState: AppState = {
   },
   gstPercent: 5,
   perFloorRate: 300,
+  discountPresets: [5, 10, 15, 20],
   quotePrefix: '074',
   quotationSeq: 3,
   jobSeq: 2,

@@ -11,6 +11,7 @@ interface Store {
   saveBank: (b: BankDetails) => void;
   savePdfSettings: (p: PdfSettings) => void;
   saveAppTheme: (t: AppThemeSettings) => void;
+  saveDiscountPresets: (presets: number[]) => void;
   upsertClient: (c: Client) => void;
   upsertQuotation: (q: Quotation) => void;
   nextQuotationNumber: () => string;
@@ -51,6 +52,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       saveBank: (bank) => patch((s) => ({ ...s, bank })),
       savePdfSettings: (pdfSettings) => patch((s) => ({ ...s, pdfSettings })),
       saveAppTheme: (appTheme) => patch((s) => ({ ...s, appTheme })),
+      saveDiscountPresets: (discountPresets) => patch((s) => ({ ...s, discountPresets })),
       upsertClient: (c) =>
         patch((s) => {
           const exists = s.clients.some((x) => x.id === c.id);

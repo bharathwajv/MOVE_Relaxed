@@ -105,7 +105,14 @@ This document summarizes **all features available in the repository** and **all 
 - **Updated `UI/src/components/Login.tsx`** with stacked bold headline (*Hello, Welcome Back*), rounded inputs, *Remember me* checkbox, *Forgot Password?* link, compact *Sign In* button, and *Sign Up* footer link.
 - **Updated `UI/src/components/Onboarding.tsx`** (*Create Account*) to share the same split-card layout while keeping all company onboarding fields and validation.
 
-### J. API Documentation Updates (`UI/API_DOC.md`)
+### J. Configurable Discount Presets & Client Transport Count
+- **Added `discountPresets: number[]`** (`[5, 10, 15, 20]` default) to `UI/src/types.ts`, `UI/src/demo.ts`, and `saveDiscountPresets` in `UI/src/store.tsx`.
+- **Admin → Charges tab (`UI/src/components/Admin.tsx`)**: Added a **Discount presets (%)** manager to add and remove quick-select percentage presets.
+- **Quotation Wizard → Pricing tab (`UI/src/components/Quotations.tsx`)**:
+  - Displays the selected client's **Transport count** (non-cancelled jobs, completed count, and previous quotations) to help decide repeat-client discounts.
+  - Added clickable **Discount preset chips** below the Discount input that calculate and apply `round((subTotal + floorCharge) × pct / 100)` with a **Clear** button.
+
+### K. API Documentation Updates (`UI/API_DOC.md`)
 - Fixed duplicated/corrupted text that existed inside Section 2 (Clients).
 - Added a unified **Pagination Convention** section (`page`, `pageSize` request params and `{ data, page, pageSize, total, totalPages }` response shape).
 - Updated **Clients**, **Quotations**, **Jobs**, and **Super Admin** list endpoints with pagination parameters and full example responses.

@@ -589,10 +589,83 @@ function ItemsTab() {
 }
 
 function ChargesTab() {
-  const { state, upsertParticular, removeParticular } = useStore();
+  const { state, upsertParticular, removeParticular, saveDiscountPresets } = useStore();
   const [editing, setEditing] = useState<Particular | null>(null);
+  const [newPreset, setNewPreset] = useState('');
+
+  const addPreset = () => {
+    const val = Number(newPreset);
+    if (!Number.isFinite(val) || val <= 0 || val > 100) return;
+    if (state.discountPresets.includes(val)) {
+      setNewPreset('');
+      return;
+    }
+    const next = [...state.discountPresets, val].sort((a, b) => a - b);
+    saveDiscountPresets(next);
+    setNewPreset('');
+  };
+
+  const removePreset = (pct: number) => {
+    saveDiscountPresets(state.discountPresets.filter((p) => p !== pct));
+  };
+
   return (
-    <div className="max-w-3xl rounded-xl border border-border bg-card p-6">
+    <div className="max-w-3xl space-y-6">
+      <div className="rounded-xl border border-border bg-card p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-semibold text-foreground">Discount presets (%)</h2>
+            <p className="text-xs text-muted-foreground">
+              Quick-select percentage presets shown under Discount in the Quotation pricing tab.
+            </p>
+          </div>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          {state.discountPresets.length === 0 ? (
+            <span className="text-xs text-muted-foreground">No presets configured yet.</span>
+          ) : (
+            state.discountPresets.map((pct) => (
+              <span
+                key={pct}
+                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-foreground"
+              >
+                {pct}%
+                <button
+                  type="button"
+                  onClick={() => removePreset(pct)}
+                  className="text-muted-foreground transition-colors hover:text-destructive"
+                  aria-label={`Remove ${pct}% preset`}
+                >
+                  ×
+                </button>
+              </span>
+            ))
+          )}
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <TextInput
+            type="number"
+            min={1}
+            max={100}
+            step="0.5"
+            value={newPreset}
+            onChange={(e) => setNewPreset(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                addPreset();
+              }
+            }}
+            placeholder="e.g. 12"
+            className="w-full sm:w-36"
+          />
+          <Button variant="secondary" onClick={addPreset}>
+            <Plus className="h-4 w-4" /> Add preset %
+          </Button>
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-border bg-card p-6">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-sm font-semibold text-foreground">Breakup charge heads & floor rate</h2>
@@ -635,6 +708,7 @@ function ChargesTab() {
           </div>
         )}
       </Modal>
+      </div>
     </div>
   );
 }

@@ -89,6 +89,7 @@ Super Admins log in at `POST /auth/login?scope=superadmin` (2FA: return `{ "otpR
       "panNumber": "AABCU9603R",
       "source": "Other",
       "status": "Active",
+      "transportCount": 3,
       "createdAt": "2026-11-18T09:30:00Z"
     }
   ],
@@ -339,7 +340,7 @@ All endpoints are tenant-scoped, Owner/Admin permission required (`admin.*` perm
 | Items | `GET/POST/PUT/DELETE /admin/items` | name, categoryId, cft, active; `POST /admin/items/import` (CSV) |
 | Particulars | `GET/POST/PUT/DELETE /admin/particulars` | name, defaultAmount, sortOrder |
 | Terms | `GET/POST/PUT/DELETE /admin/terms-sets` | title, terms, isDefault (only one default per tenant) |
-| Settings | `GET/PUT /admin/settings` | gstPercent, perFloorRate, quotePrefix, numbering format, movementTypes[], clientSources[], paymentModes[], message templates (WhatsApp/email with `{client_name}`, `{quotation_no}`, `{amount}`, `{company_name}` placeholders) |
+| Settings | `GET/PUT /admin/settings` | gstPercent, perFloorRate, `discountPresets` (e.g. `[5, 10, 15, 20]`), quotePrefix, numbering format, movementTypes[], clientSources[], paymentModes[], message templates (WhatsApp/email with `{client_name}`, `{quotation_no}`, `{amount}`, `{company_name}` placeholders) |
 | Employees | `GET/POST/PUT/DELETE /admin/employees` | name, designation, phone, roleId |
 | Roles | `GET/POST/PUT/DELETE /admin/roles` | name, permissionKeys[], dataScope: "all" \| "own" |
 

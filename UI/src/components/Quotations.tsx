@@ -548,9 +548,21 @@ function QuotationWizard({
           </div>
         )}
 
-        {step === 3 && (
+        {step === 3 && (() => {
+          const selectedClient = state.clients.find((c) => c.id === q.clientId);
+          const clientJobsCount = state.jobs.filter(
+            (j) => j.clientId === q.clientId && j.status !== 'Cancelled'
+          ).length;
+          const completedJobsCount = state.jobs.filter(
+            (j) => j.clientId === q.clientId && j.status === 'Completed'
+          ).length;
+          const clientQuotationCount = state.quotations.filter(
+            (qt) => qt.clientId === q.clientId && qt.id !== q.id && qt.status !== 'Cancelled' && qt.status !== 'Lost'
+          ).length;
+          const discountBase = totals.subTotal + totals.floorCharge;
+          return (
           <div>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-foreground">Pricing</h3>
               <div className="flex rounded-lg border border-input bg-card p-0.5">
                 {(['lump', 'breakup'] as const).map((m) => (
@@ -568,6 +580,28 @@ function QuotationWizard({
                 ))}
               </div>
             </div>
+
+            {selectedClient && (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/25 bg-accent/50 px-3.5 py-2.5 text-xs">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-semibold text-foreground">
+                    {selectedClient.type === 'B2B' ? selectedClient.businessName || selectedClient.name : selectedClient.name}
+                  </span>
+                  <span className="text-muted-foreground">·</span>
+                  <span className="text-foreground/90">
+                    Transport count:{' '}
+                    <strong className="font-semibold text-primary">{clientJobsCount}</strong>{' '}
+                    {clientJobsCount === 1 ? 'move' : 'moves'}
+                    {completedJobsCount > 0 ? ` (${completedJobsCount} completed)` : ''}
+                  </span>
+                </div>
+                <span className="text-muted-foreground">
+                  {clientQuotationCount} previous {clientQuotationCount === 1 ? 'quotation' : 'quotations'}
+                  {clientJobsCount > 0 ? ' · Eligible for repeat-client discount' : ' · First-time client'}
+                </span>
+              </div>
+            )}
+
             {q.pricingMode === 'lump' ? (
               <div className="mt-3 max-w-xs">
                 <Field label="Total amount (₹)">
@@ -619,6 +653,39 @@ function QuotationWizard({
                 <TextInput type="number" min={0} value={q.advance} onChange={(e) => set({ advance: +e.target.value })} />
               </Field>
             </div>
+            {state.discountPresets.length > 0 && (
+              <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs">
+                <span className="mr-1 text-muted-foreground">Discount presets:</span>
+                {state.discountPresets.map((pct) => {
+                  const presetAmount = Math.round(discountBase * (pct / 100));
+                  const isActive = discountBase > 0 && q.discount === presetAmount;
+                  return (
+                    <button
+                      key={pct}
+                      type="button"
+                      disabled={discountBase <= 0}
+                      onClick={() => set({ discount: presetAmount })}
+                      className={`rounded-full border px-2.5 py-1 font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                        isActive
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'border-input bg-card text-foreground hover:border-primary/60 hover:bg-accent'
+                      }`}
+                    >
+                      {pct}%{discountBase > 0 ? ` (${formatINR(presetAmount)})` : ''}
+                    </button>
+                  );
+                })}
+                {q.discount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => set({ discount: 0 })}
+                    className="rounded-full border border-transparent px-2 py-1 text-muted-foreground transition hover:text-destructive"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+            )}
             <div className="mt-4 rounded-xl bg-muted p-4 text-sm">
               <div className="flex justify-between py-0.5 text-muted-foreground">
                 <span>Sub total</span><span>{formatINR(totals.subTotal)}</span>
@@ -646,7 +713,8 @@ function QuotationWizard({
               <p className="mt-2 text-xs italic text-muted-foreground">{amountInWords(totals.gross)}</p>
             </div>
           </div>
-        )}
+          );
+        })()}
 
         {step === 4 && (
           <div className="space-y-4">
