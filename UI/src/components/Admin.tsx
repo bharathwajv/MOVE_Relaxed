@@ -486,24 +486,26 @@ function VehiclesTab() {
           <Plus className="h-4 w-4" /> Add vehicle
         </Button>
       </div>
-      <table className="mt-4 w-full text-left text-sm">
-        <thead className="text-xs uppercase text-muted-foreground/80">
-          <tr><th className="py-2">Name</th><th className="py-2">Capacity (CFT)</th><th className="py-2">Active</th><th /></tr>
-        </thead>
-        <tbody className="divide-y divide-border">
-          {state.vehicles.map((v) => (
-            <tr key={v.id}>
-              <td className="py-2.5 font-medium text-foreground/90">{v.name}</td>
-              <td className="py-2.5 text-muted-foreground">{v.capacityCft}</td>
-              <td className="py-2.5">{v.active ? 'Yes' : 'No'}</td>
-              <td className="py-2.5 text-right">
-                <Button variant="ghost" onClick={() => setEditing(v)}>Edit</Button>
-                <Button variant="ghost" onClick={() => removeVehicle(v.id)}><Trash2 className="h-4 w-4" /></Button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full min-w-[460px] text-left text-sm">
+          <thead className="text-xs uppercase text-muted-foreground/80">
+            <tr><th className="py-2">Name</th><th className="py-2">Capacity (CFT)</th><th className="py-2">Active</th><th /></tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {state.vehicles.map((v) => (
+              <tr key={v.id}>
+                <td className="py-2.5 font-medium text-foreground/90">{v.name}</td>
+                <td className="py-2.5 text-muted-foreground">{v.capacityCft}</td>
+                <td className="py-2.5">{v.active ? 'Yes' : 'No'}</td>
+                <td className="py-2.5 text-right whitespace-nowrap">
+                  <Button variant="ghost" onClick={() => setEditing(v)}>Edit</Button>
+                  <Button variant="ghost" onClick={() => removeVehicle(v.id)}><Trash2 className="h-4 w-4" /></Button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <Modal open={!!editing} title="Vehicle type" onClose={() => setEditing(null)}>
         {editing && (
           <div className="space-y-4">
@@ -535,31 +537,33 @@ function ItemsTab() {
           <Plus className="h-4 w-4" /> Add item
         </Button>
       </div>
-      <div className="mt-4 flex gap-2">
-        <TextInput value={newCat} onChange={(e) => setNewCat(e.target.value)} placeholder="New category name" className="!w-56" />
+      <div className="mt-4 flex flex-wrap gap-2">
+        <TextInput value={newCat} onChange={(e) => setNewCat(e.target.value)} placeholder="New category name" className="w-full sm:w-56" />
         <Button variant="secondary" onClick={() => { if (newCat.trim()) { upsertCategory({ id: `cat-${uid()}`, name: newCat.trim() }); setNewCat(''); } }}>
           Add category
         </Button>
       </div>
-      <table className="mt-4 w-full text-left text-sm">
-        <thead className="text-xs uppercase text-muted-foreground/80">
-          <tr><th className="py-2">Item</th><th className="py-2">Category</th><th className="py-2">CFT</th><th className="py-2">Active</th><th /></tr>
-        </thead>
-        <tbody className="divide-y divide-border">
-          {state.items.map((i) => (
-            <tr key={i.id}>
-              <td className="py-2.5 font-medium text-foreground/90">{i.name}</td>
-              <td className="py-2.5 text-muted-foreground">{state.categories.find((c) => c.id === i.categoryId)?.name ?? '—'}</td>
-              <td className="py-2.5 text-muted-foreground">{i.cft}</td>
-              <td className="py-2.5">{i.active ? 'Yes' : 'No'}</td>
-              <td className="py-2.5 text-right">
-                <Button variant="ghost" onClick={() => setEditing(i)}>Edit</Button>
-                <Button variant="ghost" onClick={() => removeItem(i.id)}><Trash2 className="h-4 w-4" /></Button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full min-w-[500px] text-left text-sm">
+          <thead className="text-xs uppercase text-muted-foreground/80">
+            <tr><th className="py-2">Item</th><th className="py-2">Category</th><th className="py-2">CFT</th><th className="py-2">Active</th><th /></tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {state.items.map((i) => (
+              <tr key={i.id}>
+                <td className="py-2.5 font-medium text-foreground/90">{i.name}</td>
+                <td className="py-2.5 text-muted-foreground">{state.categories.find((c) => c.id === i.categoryId)?.name ?? '—'}</td>
+                <td className="py-2.5 text-muted-foreground">{i.cft}</td>
+                <td className="py-2.5">{i.active ? 'Yes' : 'No'}</td>
+                <td className="py-2.5 text-right whitespace-nowrap">
+                  <Button variant="ghost" onClick={() => setEditing(i)}>Edit</Button>
+                  <Button variant="ghost" onClick={() => removeItem(i.id)}><Trash2 className="h-4 w-4" /></Button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <Modal open={!!editing} title="Item" onClose={() => setEditing(null)}>
         {editing && (
           <div className="space-y-4">
@@ -598,23 +602,25 @@ function ChargesTab() {
           <Plus className="h-4 w-4" /> Add charge head
         </Button>
       </div>
-      <table className="mt-4 w-full text-left text-sm">
-        <thead className="text-xs uppercase text-muted-foreground/80">
-          <tr><th className="py-2">Name</th><th className="py-2">Default amount</th><th /></tr>
-        </thead>
-        <tbody className="divide-y divide-border">
-          {state.particulars.map((p) => (
-            <tr key={p.id}>
-              <td className="py-2.5 font-medium text-foreground/90">{p.name}</td>
-              <td className="py-2.5 text-muted-foreground">{formatINR(p.defaultAmount)}</td>
-              <td className="py-2.5 text-right">
-                <Button variant="ghost" onClick={() => setEditing(p)}>Edit</Button>
-                <Button variant="ghost" onClick={() => removeParticular(p.id)}><Trash2 className="h-4 w-4" /></Button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full min-w-[420px] text-left text-sm">
+          <thead className="text-xs uppercase text-muted-foreground/80">
+            <tr><th className="py-2">Name</th><th className="py-2">Default amount</th><th /></tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {state.particulars.map((p) => (
+              <tr key={p.id}>
+                <td className="py-2.5 font-medium text-foreground/90">{p.name}</td>
+                <td className="py-2.5 text-muted-foreground">{formatINR(p.defaultAmount)}</td>
+                <td className="py-2.5 text-right whitespace-nowrap">
+                  <Button variant="ghost" onClick={() => setEditing(p)}>Edit</Button>
+                  <Button variant="ghost" onClick={() => removeParticular(p.id)}><Trash2 className="h-4 w-4" /></Button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <Modal open={!!editing} title="Charge head" onClose={() => setEditing(null)}>
         {editing && (
           <div className="space-y-4">
@@ -694,22 +700,24 @@ function EmployeesTab() {
           <Plus className="h-4 w-4" /> Add employee
         </Button>
       </div>
-      <table className="mt-4 w-full text-left text-sm">
-        <thead className="text-xs uppercase text-muted-foreground/80">
-          <tr><th className="py-2">Name</th><th className="py-2">Designation</th><th className="py-2">Role</th><th className="py-2">Phone</th><th /></tr>
-        </thead>
-        <tbody className="divide-y divide-border">
-          {state.employees.map((e) => (
-            <tr key={e.id}>
-              <td className="py-2.5 font-medium text-foreground/90">{e.name}</td>
-              <td className="py-2.5 text-muted-foreground">{e.designation}</td>
-              <td className="py-2.5 text-muted-foreground">{e.role}</td>
-              <td className="py-2.5 text-muted-foreground">{e.phone}</td>
-              <td className="py-2.5 text-right"><Button variant="ghost" onClick={() => setEditing(e)}>Edit</Button></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full min-w-[500px] text-left text-sm">
+          <thead className="text-xs uppercase text-muted-foreground/80">
+            <tr><th className="py-2">Name</th><th className="py-2">Designation</th><th className="py-2">Role</th><th className="py-2">Phone</th><th /></tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {state.employees.map((e) => (
+              <tr key={e.id}>
+                <td className="py-2.5 font-medium text-foreground/90">{e.name}</td>
+                <td className="py-2.5 text-muted-foreground">{e.designation}</td>
+                <td className="py-2.5 text-muted-foreground">{e.role}</td>
+                <td className="py-2.5 text-muted-foreground whitespace-nowrap">{e.phone}</td>
+                <td className="py-2.5 text-right"><Button variant="ghost" onClick={() => setEditing(e)}>Edit</Button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <Modal open={!!editing} title="Employee" onClose={() => setEditing(null)}>
         {editing && (
           <div className="space-y-4">

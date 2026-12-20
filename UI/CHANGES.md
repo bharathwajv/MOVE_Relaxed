@@ -94,7 +94,18 @@ This document summarizes **all features available in the repository** and **all 
 - **Added Admin → Theme tab** (`UI/src/components/Admin.tsx`) with color preset cards, mode toggle, radius picker, reset button, and live component preview. Migrated Admin tab bar to shadcn `Tabs`.
 - **Migrated screens to semantic theme tokens** (`bg-background`, `bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`, `bg-primary`, `bg-sidebar`, etc.) across `Shell`, `Dashboard`, `Clients`, `Quotations`, `Jobs`, `Admin`, `ClientSearchSelect`, `Login`, `Onboarding`, and `QuotationPdfModal`.
 
-### H. API Documentation Updates (`UI/API_DOC.md`)
+### H. Minimal Light Sidebar & Inset Shell Layout
+- **Restyled `UI/src/components/Shell.tsx` and `UI/src/index.css`** to match a clean minimalist light sidebar + floating rounded inset content panel:
+  - Fixed-height sticky light sidebar with brand mark, collapse toggle, **Quick Actions** menu search, grouped **Menu** section (`Settings` label for Admin), crisp active pill card, and pinned bottom user profile + light/dark toggle + **Sign out**.
+  - Floating rounded inset main content panel with sticky breadcrumb top header (`Company / Page`), mode toggle, and initials avatar.
+  - Preserved all existing navigation targets and dark-mode compatibility.
+
+### I. Split-Card Login & Register Theme
+- **Created `UI/src/components/AuthLayout.tsx`** with a rounded split-card frame: clean form column on the left and a rounded theme-tinted gradient **illustration placeholder** panel on the right (configurable via `AUTH_ILLUSTRATION_URL`).
+- **Updated `UI/src/components/Login.tsx`** with stacked bold headline (*Hello, Welcome Back*), rounded inputs, *Remember me* checkbox, *Forgot Password?* link, compact *Sign In* button, and *Sign Up* footer link.
+- **Updated `UI/src/components/Onboarding.tsx`** (*Create Account*) to share the same split-card layout while keeping all company onboarding fields and validation.
+
+### J. API Documentation Updates (`UI/API_DOC.md`)
 - Fixed duplicated/corrupted text that existed inside Section 2 (Clients).
 - Added a unified **Pagination Convention** section (`page`, `pageSize` request params and `{ data, page, pageSize, total, totalPages }` response shape).
 - Updated **Clients**, **Quotations**, **Jobs**, and **Super Admin** list endpoints with pagination parameters and full example responses.

@@ -107,14 +107,14 @@ export default function Quotations({
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="!w-40">
+        <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-full sm:w-40">
           {['All', 'Pending', 'Confirmed', 'Cancelled', 'Lost'].map((s) => (
             <option key={s}>{s}</option>
           ))}
         </Select>
-        <div className="relative">
+        <div className="relative w-full sm:w-64">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/80" />
-          <TextInput value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search number or client" className="!pl-9 w-64" />
+          <TextInput value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search number or client" className="!pl-9 w-full" />
         </div>
       </div>
 
@@ -125,7 +125,8 @@ export default function Quotations({
           </div>
         ) : (
           <>
-          <table className="w-full text-left text-sm">
+          <div className="overflow-x-auto">
+          <table className="w-full min-w-[740px] text-left text-sm">
             <thead className="bg-muted text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
                 <th className="px-5 py-3 font-medium">Number</th>
@@ -186,6 +187,7 @@ export default function Quotations({
               })}
             </tbody>
           </table>
+          </div>
           <Pagination
             page={safePage}
             pageSize={pageSize}

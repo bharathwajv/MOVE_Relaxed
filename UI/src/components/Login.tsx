@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Button, Field, TextInput } from './ui';
-import { Truck } from 'lucide-react';
+import { Button, TextInput } from './ui';
+import { AuthLayout } from './AuthLayout';
 
 interface Props {
   onLogin: () => void;
@@ -10,6 +10,7 @@ interface Props {
 export default function Login({ onLogin, onRegister }: Props) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [remember, setRemember] = useState(true);
   const [error, setError] = useState('');
 
   const submit = (e: React.FormEvent) => {
@@ -18,48 +19,75 @@ export default function Login({ onLogin, onRegister }: Props) {
       setError('Enter a valid email and password (min 6 characters).');
       return;
     }
+    setError('');
     onLogin();
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted px-4">
-      <div className="w-full max-w-sm rounded-2xl bg-card p-8 shadow-lg">
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-white">
-            <Truck className="h-5 w-5" />
-          </span>
-          <span className="text-lg font-semibold text-foreground">MoveRelaxed</span>
-        </div>
-        <h1 className="mt-6 text-xl font-semibold text-foreground">Sign in</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Welcome back. Enter your company credentials.</p>
-        <form onSubmit={submit} className="mt-6 space-y-4">
-          <Field label="Email" required>
-            <TextInput
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@company.com"
-            />
-          </Field>
-          <Field label="Password" required error={error}>
-            <TextInput
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••"
-            />
-          </Field>
-          <Button type="submit" className="w-full">
-            Sign in
-          </Button>
-        </form>
-        <p className="mt-4 text-center text-sm text-muted-foreground">
-          New company?{' '}
-          <button onClick={onRegister} className="font-medium text-primary hover:underline">
-            Register here
+    <AuthLayout
+      title={
+        <>
+          Hello,
+          <br />
+          Welcome Back
+        </>
+      }
+      subtitle="Hey, welcome back to your MoveRelaxed workspace."
+      footer={
+        <>
+          Don&apos;t have an account?{' '}
+          <button
+            type="button"
+            onClick={onRegister}
+            className="font-semibold text-primary hover:underline"
+          >
+            Sign Up
           </button>
-        </p>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <form onSubmit={submit} className="space-y-4">
+        <TextInput
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="you@company.com"
+          aria-label="Email"
+          className="h-11 rounded-lg px-4"
+        />
+        <TextInput
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="••••••••••"
+          aria-label="Password"
+          className="h-11 rounded-lg px-4"
+        />
+
+        {error && <p className="text-xs text-destructive">{error}</p>}
+
+        <div className="flex items-center justify-between text-xs">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-muted-foreground">
+            <input
+              type="checkbox"
+              checked={remember}
+              onChange={(e) => setRemember(e.target.checked)}
+              className="h-4 w-4 rounded border-input text-primary accent-primary focus:ring-ring"
+            />
+            <span>Remember me</span>
+          </label>
+          <button
+            type="button"
+            className="text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Forgot Password?
+          </button>
+        </div>
+
+        <Button type="submit" size="lg" className="mt-2 h-11 rounded-lg px-8">
+          Sign In
+        </Button>
+      </form>
+    </AuthLayout>
   );
 }

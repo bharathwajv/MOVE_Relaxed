@@ -47,7 +47,7 @@ export default function Jobs() {
           <h1 className="text-xl font-semibold text-foreground">Jobs</h1>
           <p className="text-sm text-muted-foreground">Move tracking and payments</p>
         </div>
-        <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="!w-44">
+        <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-full sm:w-44">
           {['All', ...jobStatusFlow].map((s) => <option key={s}>{s}</option>)}
         </Select>
       </div>
@@ -63,7 +63,8 @@ export default function Jobs() {
           <div className="p-6"><EmptyState title="No jobs" hint="Confirm a quotation to create a job." /></div>
         ) : (
           <>
-          <table className="w-full text-left text-sm">
+          <div className="overflow-x-auto">
+          <table className="w-full min-w-[680px] text-left text-sm">
             <thead className="bg-muted text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
                 <th className="px-5 py-3 font-medium">Job</th>
@@ -99,6 +100,7 @@ export default function Jobs() {
               })}
             </tbody>
           </table>
+          </div>
           <Pagination
             page={safePage}
             pageSize={pageSize}
@@ -183,18 +185,20 @@ function JobForm({ job, onChange, onSave }: { job: Job; onChange: (j: Job) => vo
         </div>
         <div className="mt-3 space-y-2">
           {j.payments.map((p) => (
-            <div key={p.id} className="grid grid-cols-12 items-center gap-2">
-              <TextInput type="date" className="col-span-3" value={p.date}
+            <div key={p.id} className="grid grid-cols-2 items-center gap-2 rounded-lg border border-border bg-muted/30 p-2 sm:grid-cols-12 sm:border-0 sm:bg-transparent sm:p-0">
+              <TextInput type="date" className="col-span-1 sm:col-span-3" value={p.date}
                 onChange={(e) => onChange({ ...j, payments: j.payments.map((x) => x.id === p.id ? { ...x, date: e.target.value } : x) })} />
-              <TextInput type="number" className="col-span-3" placeholder="Amount" value={p.amount || ''}
+              <TextInput type="number" className="col-span-1 sm:col-span-3" placeholder="Amount" value={p.amount || ''}
                 onChange={(e) => onChange({ ...j, payments: j.payments.map((x) => x.id === p.id ? { ...x, amount: +e.target.value } : x) })} />
-              <Select className="col-span-3" value={p.mode}
-                onChange={(e) => onChange({ ...j, payments: j.payments.map((x) => x.id === p.id ? { ...x, mode: e.target.value } : x) })}>
-                {paymentModes.map((m) => <option key={m}>{m}</option>)}
-              </Select>
-              <TextInput className="col-span-2" placeholder="Reference" value={p.reference}
+              <div className="col-span-1 sm:col-span-3">
+                <Select value={p.mode}
+                  onChange={(e) => onChange({ ...j, payments: j.payments.map((x) => x.id === p.id ? { ...x, mode: e.target.value } : x) })}>
+                  {paymentModes.map((m) => <option key={m}>{m}</option>)}
+                </Select>
+              </div>
+              <TextInput className="col-span-1 sm:col-span-2" placeholder="Reference" value={p.reference}
                 onChange={(e) => onChange({ ...j, payments: j.payments.map((x) => x.id === p.id ? { ...x, reference: e.target.value } : x) })} />
-              <div className="col-span-1 text-right">
+              <div className="col-span-2 text-right sm:col-span-1">
                 <button
                   onClick={() => onChange({ ...j, payments: j.payments.filter((x) => x.id !== p.id) })}
                   className="text-muted-foreground/80 hover:text-rose-600"

@@ -1,4 +1,5 @@
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button as ShadcnButton, type ButtonProps as ShadcnButtonProps } from './ui/button';
 import { Badge as ShadcnBadge } from './ui/badge';
@@ -34,14 +35,23 @@ export function Field({ label, required, error, children, className = '' }: Fiel
 }
 
 const selectCls =
-  'flex h-9 w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm text-foreground ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50';
+  'flex h-9 w-full appearance-none rounded-md border border-input bg-background pl-3 pr-9 py-1.5 text-sm text-foreground ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50';
 
 export function TextInput({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <Input {...props} className={className} />;
 }
 
 export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...props} className={cn(selectCls, className)} />;
+  // Pull any explicit width class (!w-40, w-64, etc.) onto the wrapper so the chevron stays aligned.
+  const classes = (className ?? '').split(/\s+/).filter(Boolean);
+  const widthClasses = classes.filter((c) => /^(!?(?:sm:|md:|lg:|xl:)?(?:w-|max-w-|min-w-))/.test(c));
+  const innerClasses = classes.filter((c) => !widthClasses.includes(c));
+  return (
+    <div className={cn('relative inline-flex w-full items-center', widthClasses)}>
+      <select {...props} className={cn(selectCls, innerClasses)} />
+      <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+    </div>
+  );
 }
 
 export function TextArea({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
@@ -154,21 +164,24 @@ export function Pagination({
         </span>
         <label className="flex items-center gap-1.5">
           <span>Rows:</span>
-          <select
-            value={pageSize}
-            onChange={(e) => {
-              onPageSizeChange(Number(e.target.value));
-              onPageChange(1);
-            }}
-            aria-label="Rows per page"
-            className="rounded-md border border-input bg-background px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-          >
-            {pageSizeOptions.map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
+          <div className="relative inline-flex items-center">
+            <select
+              value={pageSize}
+              onChange={(e) => {
+                onPageSizeChange(Number(e.target.value));
+                onPageChange(1);
+              }}
+              aria-label="Rows per page"
+              className="h-7 appearance-none rounded-md border border-input bg-background pl-2.5 pr-7 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            >
+              {pageSizeOptions.map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-1.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+          </div>
         </label>
       </div>
 

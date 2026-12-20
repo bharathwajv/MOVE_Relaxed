@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
+  ChevronDown,
   Download,
   ExternalLink,
   FileText,
@@ -287,7 +288,7 @@ export function QuotationPdfModal({
                 value={localSettings.theme}
                 onChange={(e) => setTheme(e.target.value as PdfThemeId)}
                 aria-label="PDF theme"
-                className="rounded-lg border border-input bg-card py-1.5 pl-6 pr-7 text-xs font-medium text-foreground/90 focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20"
+                className="h-8 appearance-none rounded-lg border border-input bg-card pl-7 pr-8 text-xs font-medium text-foreground/90 focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20"
               >
                 {PDF_THEME_OPTIONS.map((opt) => (
                   <option key={opt.id} value={opt.id}>
@@ -295,6 +296,7 @@ export function QuotationPdfModal({
                   </option>
                 ))}
               </select>
+              <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
             </div>
           </div>
 
