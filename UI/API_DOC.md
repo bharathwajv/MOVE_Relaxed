@@ -176,7 +176,7 @@ Super Admins log in at `POST /auth/login?scope=superadmin` (2FA: return `{ "otpR
   "manualCft": 420,                    // manual total volume; takes precedence over lines
   "fromAddress": "3B, Lake View Apartments, Adyar", "fromCity": "Chennai",
   "toAddress": "22, Brigade Court, Whitefield", "toCity": "Bengaluru",
-  "movementDate": "2026-12-28", "movementType": "Intercity",
+  "movementDate": "2026-12-28", "movementStartTime": "09:00", "movementEndTime": "14:00", "movementType": "Intercity",
   "loadingFloor": 2, "loadingLift": false, "deliveryFloor": 3, "deliveryLift": true,
   "storageNeeded": false, "paymentMode": "Bank Transfer",
   "vehicleName": "17 ft Truck", "coverType": "Closed",

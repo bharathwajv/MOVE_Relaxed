@@ -62,6 +62,8 @@ export default function Quotations({
       toAddress: '',
       toCity: '',
       movementDate: '',
+      movementStartTime: '09:00',
+      movementEndTime: '13:00',
       movementType: 'Local',
       loadingFloor: 0,
       loadingLift: true,
@@ -154,9 +156,30 @@ export default function Quotations({
                     <td className="px-5 py-3 text-muted-foreground">{formatDate(q.movementDate)}</td>
                     <td className="px-5 py-3 font-medium text-foreground">{formatINR(totals.gross)}</td>
                     <td className="px-5 py-3">
-                      <Badge color={q.status === 'Confirmed' ? 'green' : q.status === 'Pending' ? 'amber' : 'red'}>
-                        {q.status}
-                      </Badge>
+                      <Select
+                        aria-label={`Change status for ${q.number || 'quotation'}`}
+                        value={q.status}
+                        onChange={(e) => {
+                          const nextStatus = e.target.value as Quotation['status'];
+                          if (nextStatus === 'Confirmed') {
+                            confirmQuotation(q.id);
+                          } else {
+                            upsertQuotation({ ...q, status: nextStatus });
+                          }
+                        }}
+                        className={`w-32 h-8 text-xs font-medium ${
+                          q.status === 'Confirmed'
+                            ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
+                            : q.status === 'Pending'
+                              ? 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300'
+                              : 'border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300'
+                        }`}
+                      >
+                        <option value="Pending">Pending</option>
+                        <option value="Confirmed">Confirmed</option>
+                        <option value="Cancelled">Cancelled</option>
+                        <option value="Lost">Lost</option>
+                      </Select>
                     </td>
                     <td className="px-5 py-3 text-right">
                       <div className="flex justify-end gap-1">
@@ -387,6 +410,20 @@ function QuotationWizard({
               </Field>
               <Field label="Date of movement">
                 <TextInput type="date" value={q.movementDate} onChange={(e) => set({ movementDate: e.target.value })} />
+              </Field>
+              <Field label="Approx. start time">
+                <TextInput
+                  type="time"
+                  value={q.movementStartTime ?? '09:00'}
+                  onChange={(e) => set({ movementStartTime: e.target.value })}
+                />
+              </Field>
+              <Field label="Approx. end time">
+                <TextInput
+                  type="time"
+                  value={q.movementEndTime ?? '13:00'}
+                  onChange={(e) => set({ movementEndTime: e.target.value })}
+                />
               </Field>
               <Field label="Movement type">
                 <Select value={q.movementType} onChange={(e) => set({ movementType: e.target.value })}>
@@ -729,6 +766,7 @@ function QuotationWizard({
                   return c ? (c.type === 'B2B' ? c.businessName : c.name) : '—';
                 })()}</span>
                 <span>Move: {q.fromCity || '—'} → {q.toCity || '—'}</span>
+                <span>Schedule: {q.movementDate ? `${formatDate(q.movementDate)}${q.movementStartTime ? ` · ${q.movementStartTime}` : ''}${q.movementEndTime ? ` – ${q.movementEndTime}` : ''}` : '—'}</span>
                 <span>Total CFT: {cft.toFixed(1)}</span>
                 <span>Vehicle: {q.vehicleName || '—'}</span>
                 <span>Supervisor: {(() => {

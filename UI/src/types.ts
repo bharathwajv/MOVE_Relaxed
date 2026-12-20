@@ -137,6 +137,8 @@ export interface Quotation {
   toAddress: string;
   toCity: string;
   movementDate: string;
+  movementStartTime?: string;
+  movementEndTime?: string;
   movementType: string;
   loadingFloor: number;
   loadingLift: boolean;

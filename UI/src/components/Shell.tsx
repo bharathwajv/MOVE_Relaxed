@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   Users,
   FileText,
+  CalendarClock,
   PackageCheck,
   Settings,
   LogOut,
@@ -17,10 +18,11 @@ import {
 } from 'lucide-react';
 import { useStore } from '../store';
 
-const nav = [
+const nav: { key: string; label: string; icon: typeof LayoutDashboard; disabled?: boolean }[] = [
   { key: 'Dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { key: 'Clients', label: 'Clients', icon: Users },
   { key: 'Quotations', label: 'Quotations', icon: FileText },
+  { key: 'Scheduler', label: 'Scheduler', icon: CalendarClock, disabled: true },
   { key: 'Jobs', label: 'Jobs', icon: PackageCheck },
   { key: 'Admin', label: 'Settings', icon: Settings },
 ];
@@ -136,27 +138,40 @@ export default function Shell({
             </p>
           )}
           <div className="space-y-0.5">
-            {filteredNav.map(({ key, label, icon: Icon }) => {
-              const active = tab === key;
+            {filteredNav.map(({ key, label, icon: Icon, disabled }) => {
+              const active = !disabled && tab === key;
               return (
                 <button
                   key={key}
                   type="button"
+                  disabled={disabled}
                   onClick={() => {
+                    if (disabled) return;
                     onNavigate(key);
                     setMobileOpen(false);
                   }}
-                  title={narrow ? label : undefined}
+                  title={narrow ? (disabled ? `${label} (Disabled)` : label) : undefined}
                   className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] transition-all ${
                     narrow ? 'justify-center px-0' : ''
                   } ${
-                    active
-                      ? 'border border-sidebar-border bg-sidebar-accent font-medium text-sidebar-accent-foreground shadow-sm'
-                      : 'border border-transparent text-sidebar-muted hover:bg-muted/70 hover:text-foreground'
+                    disabled
+                      ? 'cursor-not-allowed border border-transparent text-sidebar-muted/50 opacity-60'
+                      : active
+                        ? 'border border-sidebar-border bg-sidebar-accent font-medium text-sidebar-accent-foreground shadow-sm'
+                        : 'border border-transparent text-sidebar-muted hover:bg-muted/70 hover:text-foreground'
                   }`}
                 >
                   <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-primary' : 'text-sidebar-muted'}`} />
-                  {!narrow && <span className="truncate">{label}</span>}
+                  {!narrow && (
+                    <span className="flex flex-1 items-center justify-between gap-2 truncate">
+                      <span className="truncate">{label}</span>
+                      {disabled && (
+                        <span className="rounded bg-muted px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-muted-foreground">
+                          Soon
+                        </span>
+                      )}
+                    </span>
+                  )}
                 </button>
               );
             })}

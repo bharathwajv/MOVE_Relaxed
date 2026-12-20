@@ -112,7 +112,18 @@ This document summarizes **all features available in the repository** and **all 
   - Displays the selected client's **Transport count** (non-cancelled jobs, completed count, and previous quotations) to help decide repeat-client discounts.
   - Added clickable **Discount preset chips** below the Discount input that calculate and apply `round((subTotal + floorCharge) × pct / 100)` with a **Clear** button.
 
-### K. API Documentation Updates (`UI/API_DOC.md`)
+### K. Scheduler Tab (`@sushill/shadcn-scheduler`) & Quotation Time Range
+- **Installed `@sushill/shadcn-scheduler@0.4.0`** and peer dependencies (`@radix-ui/react-popover`, `@radix-ui/react-toggle-group`, `@radix-ui/react-checkbox`, `@radix-ui/react-context-menu`, `react-day-picker`, `react-resizable-panels`).
+  - Note: version `0.4.0` was installed because `0.4.1` references an unpublished `@shadcn-scheduler/core@*` package on npm.
+- **Configured Tailwind & CSS**: Added `./node_modules/@sushill/shadcn-scheduler/dist/**/*.js` to `UI/tailwind.config.js` `content` and imported `@sushill/shadcn-scheduler/tokens` in `UI/src/index.css`.
+- **Quotation time range fields**: Added optional `movementStartTime` and `movementEndTime` to `Quotation` (`UI/src/types.ts`, `UI/src/demo.ts`), added **Approx. start time** and **Approx. end time** inputs in Quotation Wizard Step 1 (*Movement*), and displayed the schedule in Step 4 (*Review*) (`UI/src/components/Quotations.tsx`).
+- **Added `UI/src/components/SchedulerView.tsx` & Sidebar tab (`UI/src/components/Shell.tsx`, `UI/src/App.tsx`)**:
+  - Maps active vehicles as Scheduler categories and employees/supervisors as rows (`TBD Supervisor` and `Unassigned Vehicle` fallbacks included).
+  - Displays quotation move slots with custom block rendering (client name, status badge, route, quotation number, and time range).
+  - Dragging or resizing a move block updates the quotation's `movementDate`, `movementStartTime`, `movementEndTime`, vehicle, and supervisor in state.
+  - Includes built-in `SchedulerSettings` (visible hours, working hours, badge interaction mode, row mode).
+
+### L. API Documentation Updates (`UI/API_DOC.md`)
 - Fixed duplicated/corrupted text that existed inside Section 2 (Clients).
 - Added a unified **Pagination Convention** section (`page`, `pageSize` request params and `{ data, page, pageSize, total, totalPages }` response shape).
 - Updated **Clients**, **Quotations**, **Jobs**, and **Super Admin** list endpoints with pagination parameters and full example responses.

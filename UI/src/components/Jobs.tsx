@@ -136,26 +136,66 @@ export function StatCard({ label, value }: { label: string; value: string }) {
 
 function JobForm({ job, onChange, onSave }: { job: Job; onChange: (j: Job) => void; onSave: () => void }) {
   const { state } = useStore();
+  const [statusError, setStatusError] = useState('');
   const j = job;
   const paid = j.payments.reduce((p, x) => p + x.amount, j.advance);
   const balance = j.amount - paid;
 
-  const addPayment = () => {
-    const p: Payment = { id: uid(), date: new Date().toISOString().slice(0, 10), amount: 0, mode: 'Cash', reference: '' };
-    onChange({ ...j, payments: [...j.payments, p] });
+  const updateJobWithAutoStatus = (next: Job) => {
+    if (next.status !== 'Cancelled' && next.amount > 0) {
+      const nextPaid = next.payments.reduce((p, x) => p + x.amount, next.advance);
+      const nextBalance = next.amount - nextPaid;
+      if (nextBalance <= 0) {
+        next = { ...next, status: 'Completed' };
+        setStatusError('');
+      } else if (next.status === 'Completed') {
+        next = { ...next, status: nextPaid > 0 ? 'In Progress' : 'Confirmed' };
+        setStatusError('');
+      }
+    }
+    onChange(next);
+  };
+
+  const addPayment = (prefillAmount = 0) => {
+    const p: Payment = {
+      id: uid(),
+      date: new Date().toISOString().slice(0, 10),
+      amount: prefillAmount,
+      mode: 'Cash',
+      reference: prefillAmount > 0 ? 'Balance settlement' : '',
+    };
+    updateJobWithAutoStatus({ ...j, payments: [...j.payments, p] });
+  };
+
+  const handleStatusChange = (nextStatus: Job['status']) => {
+    if (nextStatus === 'Completed' && balance > 0) {
+      setStatusError(`Clear the remaining balance (${formatINR(balance)}) before marking this job Completed.`);
+      return;
+    }
+    setStatusError('');
+    onChange({ ...j, status: nextStatus });
+  };
+
+  const handleSave = () => {
+    if (j.status === 'Completed' && balance > 0) {
+      setStatusError(`Cannot save as Completed while balance due is ${formatINR(balance)}.`);
+      return;
+    }
+    setStatusError('');
+    onSave();
   };
 
   return (
     <div className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-3">
         <Field label="Amount (₹)">
-          <TextInput type="number" value={j.amount} onChange={(e) => onChange({ ...j, amount: +e.target.value })} />
+          <TextInput type="number" value={j.amount} onChange={(e) => updateJobWithAutoStatus({ ...j, amount: +e.target.value })} />
         </Field>
         <Field label="Advance (₹)">
-          <TextInput type="number" value={j.advance} onChange={(e) => onChange({ ...j, advance: +e.target.value })} />
+          <TextInput type="number" value={j.advance} onChange={(e) => updateJobWithAutoStatus({ ...j, advance: +e.target.value })} />
         </Field>
         <Field label="Balance">
-          <div className={`rounded-lg px-3 py-2 text-sm font-semibold ${balance > 0 ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}`}>
+          <div className={`rounded-lg px-3 py-2 text-sm font-semibold ${balance > 0 ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300' : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'}`}>
             {formatINR(Math.max(0, balance))}
           </div>
         </Field>
@@ -165,9 +205,13 @@ function JobForm({ job, onChange, onSave }: { job: Job; onChange: (j: Job) => vo
             {state.employees.map((e) => <option key={e.id} value={e.name}>{e.name} — {e.designation}</option>)}
           </Select>
         </Field>
-        <Field label="Status">
-          <Select value={j.status} onChange={(e) => onChange({ ...j, status: e.target.value as Job['status'] })}>
-            {jobStatusFlow.map((s) => <option key={s}>{s}</option>)}
+        <Field label="Status" error={statusError || (balance > 0 ? 'Auto-completes when balance reaches ₹0' : undefined)}>
+          <Select value={j.status} onChange={(e) => handleStatusChange(e.target.value as Job['status'])}>
+            {jobStatusFlow.map((s) => (
+              <option key={s} value={s} disabled={s === 'Completed' && balance > 0}>
+                {s}{s === 'Completed' && balance > 0 ? ' (Balance due)' : ''}
+              </option>
+            ))}
           </Select>
         </Field>
         <Field label="Vehicle">
@@ -179,28 +223,37 @@ function JobForm({ job, onChange, onSave }: { job: Job; onChange: (j: Job) => vo
       </div>
 
       <div>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold text-foreground">Payments</h3>
-          <Button variant="secondary" onClick={addPayment}><Plus className="h-4 w-4" /> Add payment</Button>
+          <div className="flex flex-wrap items-center gap-2">
+            {balance > 0 && (
+              <Button variant="secondary" onClick={() => addPayment(balance)}>
+                Complete payment ({formatINR(balance)})
+              </Button>
+            )}
+            <Button variant="secondary" onClick={() => addPayment(0)}>
+              <Plus className="h-4 w-4" /> Add payment
+            </Button>
+          </div>
         </div>
         <div className="mt-3 space-y-2">
           {j.payments.map((p) => (
             <div key={p.id} className="grid grid-cols-2 items-center gap-2 rounded-lg border border-border bg-muted/30 p-2 sm:grid-cols-12 sm:border-0 sm:bg-transparent sm:p-0">
               <TextInput type="date" className="col-span-1 sm:col-span-3" value={p.date}
-                onChange={(e) => onChange({ ...j, payments: j.payments.map((x) => x.id === p.id ? { ...x, date: e.target.value } : x) })} />
+                onChange={(e) => updateJobWithAutoStatus({ ...j, payments: j.payments.map((x) => x.id === p.id ? { ...x, date: e.target.value } : x) })} />
               <TextInput type="number" className="col-span-1 sm:col-span-3" placeholder="Amount" value={p.amount || ''}
-                onChange={(e) => onChange({ ...j, payments: j.payments.map((x) => x.id === p.id ? { ...x, amount: +e.target.value } : x) })} />
+                onChange={(e) => updateJobWithAutoStatus({ ...j, payments: j.payments.map((x) => x.id === p.id ? { ...x, amount: +e.target.value } : x) })} />
               <div className="col-span-1 sm:col-span-3">
                 <Select value={p.mode}
-                  onChange={(e) => onChange({ ...j, payments: j.payments.map((x) => x.id === p.id ? { ...x, mode: e.target.value } : x) })}>
+                  onChange={(e) => updateJobWithAutoStatus({ ...j, payments: j.payments.map((x) => x.id === p.id ? { ...x, mode: e.target.value } : x) })}>
                   {paymentModes.map((m) => <option key={m}>{m}</option>)}
                 </Select>
               </div>
               <TextInput className="col-span-1 sm:col-span-2" placeholder="Reference" value={p.reference}
-                onChange={(e) => onChange({ ...j, payments: j.payments.map((x) => x.id === p.id ? { ...x, reference: e.target.value } : x) })} />
+                onChange={(e) => updateJobWithAutoStatus({ ...j, payments: j.payments.map((x) => x.id === p.id ? { ...x, reference: e.target.value } : x) })} />
               <div className="col-span-2 text-right sm:col-span-1">
                 <button
-                  onClick={() => onChange({ ...j, payments: j.payments.filter((x) => x.id !== p.id) })}
+                  onClick={() => updateJobWithAutoStatus({ ...j, payments: j.payments.filter((x) => x.id !== p.id) })}
                   className="text-muted-foreground/80 hover:text-rose-600"
                 >✕</button>
               </div>
@@ -211,7 +264,7 @@ function JobForm({ job, onChange, onSave }: { job: Job; onChange: (j: Job) => vo
       </div>
 
       <div className="flex justify-end gap-2 border-t border-border pt-4">
-        <Button onClick={() => { onSave(); }}>Save job</Button>
+        <Button onClick={handleSave}>Save job</Button>
       </div>
     </div>
   );

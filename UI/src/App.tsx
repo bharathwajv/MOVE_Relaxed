@@ -6,6 +6,7 @@ import Onboarding from './components/Onboarding';
 import Dashboard from './components/Dashboard';
 import Clients from './components/Clients';
 import Quotations from './components/Quotations';
+import SchedulerView from './components/SchedulerView';
 import Jobs from './components/Jobs';
 import Admin from './components/Admin';
 
@@ -47,6 +48,9 @@ function AppInner() {
           initialClientId={preselectClientId}
           onConsumeInitialClient={() => setPreselectClientId(null)}
         />
+      )}
+      {tab === 'Scheduler' && (
+        <SchedulerView onNewQuotation={() => setTab('Quotations')} />
       )}
       {tab === 'Jobs' && <Jobs />}
       {tab === 'Admin' && <Admin />}
