@@ -179,6 +179,7 @@ Super Admins log in at `POST /auth/login?scope=superadmin` (2FA: return `{ "otpR
   "loadingFloor": 2, "loadingLift": false, "deliveryFloor": 3, "deliveryLift": true,
   "storageNeeded": false, "paymentMode": "Bank Transfer",
   "vehicleName": "17 ft Truck", "coverType": "Closed",
+  "supervisorId": "emp-1",             // optional; carried over to Job on confirm and shown on PDF
   "lines": [ { "itemId": "i_4", "name": "Double Bed", "qty": 1, "cftEach": 70 } ],  // optional
   "pricingMode": "lump",              // "lump" | "breakup"
   "lumpAmount": 34000,
@@ -248,13 +249,88 @@ Super Admins log in at `POST /auth/login?scope=superadmin` (2FA: return `{ "otpR
 
 ---
 
+## 4b. Dashboard (US-5.7)
+
+### `GET /dashboard?upcomingDays=14`
+
+Returns aggregated tenant metrics, pipeline breakdown, collections overview, upcoming movements, recent quotations, setup checklist status, and configuration snapshot.
+
+```json
+{
+  "kpis": {
+    "clients": { "total": 42, "b2b": 12, "b2c": 30 },
+    "quotations": {
+      "thisMonth": 8,
+      "total": 28,
+      "pending": 10,
+      "confirmed": 15,
+      "cancelledOrLost": 3,
+      "totalValue": 945000,
+      "conversionPct": 54
+    },
+    "jobs": {
+      "active": 7,
+      "upcomingCount": 3
+    },
+    "collections": {
+      "totalJobValue": 480000,
+      "collected": 310000,
+      "outstanding": 170000,
+      "collectionPct": 65
+    }
+  },
+  "upcomingMovements": [
+    {
+      "id": "job-1",
+      "number": "JOB-001",
+      "clientName": "Priya Venkatesh",
+      "fromCity": "Chennai",
+      "toCity": "Bengaluru",
+      "vehicleName": "17 ft Truck",
+      "supervisor": "Suresh Babu",
+      "status": "Confirmed",
+      "movementDate": "2026-12-28"
+    }
+  ],
+  "recentQuotations": [
+    {
+      "id": "quo-2",
+      "number": "074/2026-27-002",
+      "clientName": "Zentra Technologies Pvt Ltd",
+      "fromCity": "Chennai",
+      "toCity": "Hyderabad",
+      "grossTotal": 84000,
+      "status": "Pending",
+      "date": "2026-12-14"
+    }
+  ],
+  "setupChecklist": {
+    "hasLogo": true,
+    "hasVehicles": true,
+    "hasBankDetails": true,
+    "hasTerms": true,
+    "hasEmployees": true,
+    "completionPct": 100
+  },
+  "configSnapshot": {
+    "activeVehicles": 4,
+    "activeItems": 10,
+    "gstPercent": 5,
+    "perFloorRate": 300,
+    "pdfTheme": "teal"
+  }
+}
+```
+
+---
+
 ## 5. Admin configuration (US-6.x)
 
 All endpoints are tenant-scoped, Owner/Admin permission required (`admin.*` permission keys).
 
 | Resource | Endpoints | Fields |
 |---|---|---|
-| Company | `GET/PUT /admin/company` | name, logo (multipart), address, phones, email, website, GSTIN, PAN, tagline |
+| Company | `GET/PUT /admin/company` | name, logo (`logoUrl` / multipart upload), address, phones, email, website, GSTIN, PAN, tagline |
 | Bank | `GET/PUT /admin/bank` | accountName, bank, branch, accountNumber, accountType, ifsc, upi, QR image |
 | PDF Template | `GET/PUT /admin/pdf-settings` | `theme` (`teal`\|`professional`\|`modern`\|`corporate`\|`forest`\|`minimal`), `template` (`letter`\|`detailed`), `showBreakup`, `showCftTable`, `showBankDetails`, `showUpiQr`, `showWatermark`, `watermarkText`, `introText`, `footerText`, `signatoryName`, `signatoryTitle` |
 | Vehicles | `GET/POST/PUT/DELETE /admin/vehicles` | name, capacityCft, coverOptions, active |

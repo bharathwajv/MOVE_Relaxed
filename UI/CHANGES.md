@@ -62,7 +62,26 @@ This document summarizes **all features available in the repository** and **all 
   - Uses `VITE_API_BASE_URL` (`GET /clients?search=...&page=1&pageSize=20`) when configured, with an async in-memory fallback for local/demo mode.
   - Displays a hint while `1–3` characters are typed, loading spinner during fetch, empty state, and clear button.
 
-### E. API Documentation Updates (`UI/API_DOC.md`)
+### E. Supervisor on Quotation & PDF + Company Logo in Admin Settings
+- **Added `supervisorId` to `Quotation`** (`UI/src/types.ts`, `UI/src/demo.ts`):
+  - Added a **Supervisor** dropdown in step 1 (*Movement*) of the Quotation Wizard (`UI/src/components/Quotations.tsx`) showing employee name, designation, and phone.
+  - Shown in the Quotation Wizard *Review* summary (step 4).
+  - Carried over automatically into the created `Job` on quotation confirmation (`UI/src/store.tsx`).
+  - Rendered inside the **Quotation Summary** card in the generated PDF (`UI/src/components/pdf/QuotationPdfDocument.tsx`, wired through `UI/src/components/pdf/QuotationPdfModal.tsx`).
+- **Added `logoUrl` to `CompanyDetails`** (`UI/src/types.ts`, `UI/src/demo.ts`):
+  - Added logo upload, preview thumbnail, and remove controls in both **Admin → Company** and **Admin → PDF Template** (`UI/src/components/Admin.tsx`), synced to `state.company.logoUrl`.
+  - Rendered cleanly inside a rounded white frame in the PDF branded header using Forme `<Image>` (`UI/src/components/pdf/QuotationPdfDocument.tsx`).
+
+### F. Fixed Bottom Sign-Out Sidebar & Restyled Dashboard
+- **Fixed sidebar layout (`UI/src/components/Shell.tsx`)**: Made the desktop sidebar `lg:sticky lg:top-0 lg:h-screen lg:shrink-0` with `overflow-y-auto` on `<nav>` so **Sign out** always stays fixed at the bottom of the viewport even on tall pages like Admin Configuration.
+- **Restyled Dashboard (`UI/src/components/Dashboard.tsx`)**:
+  - Header banner showing company logo (or icon), GSTIN, location, active PDF theme, and quick action buttons (`Clients`, `New quotation`).
+  - Interactive 4-card KPI grid (Total Clients with B2B/B2C split, Quotations this month with pending count & value, Active Jobs with upcoming count, Outstanding Balance with collection %).
+  - **Quotation Pipeline** breakdown with progress bars & conversion rate.
+  - **Recent Quotations** summary table and **Upcoming Movements (Next 14 Days)** list showing vehicle & supervisor.
+  - **Collections Overview** bar, **Admin Setup Checklist** (fixed logo check to inspect `company.logoUrl` instead of `website`) with completion %, and **Configuration Snapshot** card.
+
+### G. API Documentation Updates (`UI/API_DOC.md`)
 - Fixed duplicated/corrupted text that existed inside Section 2 (Clients).
 - Added a unified **Pagination Convention** section (`page`, `pageSize` request params and `{ data, page, pageSize, total, totalPages }` response shape).
 - Updated **Clients**, **Quotations**, **Jobs**, and **Super Admin** list endpoints with pagination parameters and full example responses.

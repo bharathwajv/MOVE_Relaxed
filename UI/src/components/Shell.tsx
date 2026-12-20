@@ -36,7 +36,7 @@ export default function Shell({
       <div className="px-5 pb-4">
         <p className="truncate text-xs font-medium text-teal-200">{state.company.name}</p>
       </div>
-      <nav className="flex-1 space-y-1 px-3">
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3">
         {nav.map(({ key, icon: Icon }) => (
           <button
             key={key}
@@ -49,18 +49,20 @@ export default function Shell({
           </button>
         ))}
       </nav>
-      <button
-        onClick={onLogout}
-        className="flex items-center gap-3 rounded-lg px-6 py-4 text-sm text-teal-200 transition hover:bg-teal-800 hover:text-white"
-      >
-        <LogOut className="h-4 w-4" /> Sign out
-      </button>
+      <div className="shrink-0 border-t border-teal-800/80 p-3">
+        <button
+          onClick={onLogout}
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-teal-200 transition hover:bg-teal-800 hover:text-white"
+        >
+          <LogOut className="h-4 w-4" /> Sign out
+        </button>
+      </div>
     </div>
   );
 
   return (
     <div className="flex min-h-screen bg-slate-100">
-      <aside className="hidden lg:block">{sidebar}</aside>
+      <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-screen lg:shrink-0">{sidebar}</aside>
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-slate-900/50" onClick={() => setOpen(false)} />
