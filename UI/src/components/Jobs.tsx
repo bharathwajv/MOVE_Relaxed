@@ -44,8 +44,8 @@ export default function Jobs() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">Jobs</h1>
-          <p className="text-sm text-slate-500">Move tracking and payments</p>
+          <h1 className="text-xl font-semibold text-foreground">Jobs</h1>
+          <p className="text-sm text-muted-foreground">Move tracking and payments</p>
         </div>
         <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="!w-44">
           {['All', ...jobStatusFlow].map((s) => <option key={s}>{s}</option>)}
@@ -58,13 +58,13 @@ export default function Jobs() {
         <StatCard label="Balance due" value={formatINR(Math.max(0, balanceDue))} />
       </div>
 
-      <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
         {filtered.length === 0 ? (
           <div className="p-6"><EmptyState title="No jobs" hint="Confirm a quotation to create a job." /></div>
         ) : (
           <>
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+            <thead className="bg-muted text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
                 <th className="px-5 py-3 font-medium">Job</th>
                 <th className="px-5 py-3 font-medium">Client</th>
@@ -75,16 +75,16 @@ export default function Jobs() {
                 <th className="px-5 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-border">
               {paginatedJobs.map((j) => {
                 const paid = j.payments.reduce((p, x) => p + x.amount, j.advance);
                 const bal = j.amount - paid;
                 return (
-                  <tr key={j.id} className="hover:bg-slate-50 transition-colors">
-                    <td className="px-5 py-3 font-medium text-teal-800">{j.number}</td>
-                    <td className="px-5 py-3 text-slate-700">{clientName(j.clientId)}</td>
-                    <td className="px-5 py-3 text-slate-600">{j.fromAddress.split(',')[0]} → {j.toAddress.split(',')[0]}</td>
-                    <td className="px-5 py-3 text-slate-600">{formatDate(j.movementDate)}</td>
+                  <tr key={j.id} className="hover:bg-muted transition-colors">
+                    <td className="px-5 py-3 font-medium text-primary">{j.number}</td>
+                    <td className="px-5 py-3 text-foreground/90">{clientName(j.clientId)}</td>
+                    <td className="px-5 py-3 text-muted-foreground">{j.fromAddress.split(',')[0]} → {j.toAddress.split(',')[0]}</td>
+                    <td className="px-5 py-3 text-muted-foreground">{formatDate(j.movementDate)}</td>
                     <td className={`px-5 py-3 font-medium ${bal > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
                       {formatINR(Math.max(0, bal))}
                     </td>
@@ -125,9 +125,9 @@ export default function Jobs() {
 
 export function StatCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5">
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-400">{label}</p>
-      <p className="mt-1 text-2xl font-semibold text-slate-900">{value}</p>
+    <div className="rounded-xl border border-border bg-card p-5">
+      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground/80">{label}</p>
+      <p className="mt-1 text-2xl font-semibold text-foreground">{value}</p>
     </div>
   );
 }
@@ -178,7 +178,7 @@ function JobForm({ job, onChange, onSave }: { job: Job; onChange: (j: Job) => vo
 
       <div>
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-slate-800">Payments</h3>
+          <h3 className="text-sm font-semibold text-foreground">Payments</h3>
           <Button variant="secondary" onClick={addPayment}><Plus className="h-4 w-4" /> Add payment</Button>
         </div>
         <div className="mt-3 space-y-2">
@@ -197,16 +197,16 @@ function JobForm({ job, onChange, onSave }: { job: Job; onChange: (j: Job) => vo
               <div className="col-span-1 text-right">
                 <button
                   onClick={() => onChange({ ...j, payments: j.payments.filter((x) => x.id !== p.id) })}
-                  className="text-slate-400 hover:text-rose-600"
+                  className="text-muted-foreground/80 hover:text-rose-600"
                 >✕</button>
               </div>
             </div>
           ))}
-          {j.payments.length === 0 && <p className="text-sm text-slate-500">No payments recorded yet. The advance counts separately.</p>}
+          {j.payments.length === 0 && <p className="text-sm text-muted-foreground">No payments recorded yet. The advance counts separately.</p>}
         </div>
       </div>
 
-      <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+      <div className="flex justify-end gap-2 border-t border-border pt-4">
         <Button onClick={() => { onSave(); }}>Save job</Button>
       </div>
     </div>

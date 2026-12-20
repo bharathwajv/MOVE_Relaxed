@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import type { BankDetails, CompanyDetails, InventoryItem, Particular, PdfSettings, TermsSet, VehicleType } from '../types';
+import type { AppThemeSettings, BankDetails, CompanyDetails, InventoryItem, Particular, PdfSettings, TermsSet, VehicleType } from '../types';
 import { useStore } from '../store';
-import { Button, Field, Modal, Select, TextArea, TextInput, Toggle } from './ui';
-import { Check, Eye, Plus, Trash2 } from 'lucide-react';
+import { Badge, Button, Field, Modal, Select, TextArea, TextInput, Toggle } from './ui';
+import { Check, Eye, Moon, Plus, RotateCcw, Sun, Trash2 } from 'lucide-react';
 import { uid, formatINR } from '../lib';
 import { PDF_THEME_OPTIONS } from '@/lib/pdf-engine';
+import { APP_RADIUS_OPTIONS, APP_THEME_PRESETS, DEFAULT_APP_THEME } from '@/lib/app-theme';
 import { QuotationPdfModal } from './pdf/QuotationPdfModal';
+import { Tabs, TabsList, TabsTrigger } from './ui/tabs';
 
-const tabs = ['Company', 'Bank', 'PDF Template', 'Vehicles', 'Items', 'Charges', 'Terms', 'Employees'] as const;
+const tabs = ['Company', 'Bank', 'Theme', 'PDF Template', 'Vehicles', 'Items', 'Charges', 'Terms', 'Employees'] as const;
 type Tab = (typeof tabs)[number];
 
 export default function Admin() {
@@ -15,24 +17,23 @@ export default function Admin() {
 
   return (
     <div>
-      <h1 className="text-xl font-semibold text-slate-900">Admin configuration</h1>
-      <p className="text-sm text-slate-500">Everything shown on your PDFs and forms is configured here.</p>
-      <div className="mt-4 flex flex-wrap gap-1 border-b border-slate-200">
-        {tabs.map((t) => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition ${
-              tab === t ? 'border-teal-700 text-teal-800' : 'border-transparent text-slate-500 hover:text-slate-700'
-            }`}
-          >
-            {t}
-          </button>
-        ))}
+      <h1 className="text-xl font-semibold text-foreground">Admin configuration</h1>
+      <p className="text-sm text-muted-foreground">Everything shown on your app theme, PDFs, and forms is configured here.</p>
+      <div className="mt-4 overflow-x-auto">
+        <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
+          <TabsList className="h-auto flex-wrap justify-start">
+            {tabs.map((t) => (
+              <TabsTrigger key={t} value={t}>
+                {t}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
       </div>
       <div className="mt-5">
         {tab === 'Company' && <CompanyTab />}
         {tab === 'Bank' && <BankTab />}
+        {tab === 'Theme' && <ThemeTab />}
         {tab === 'PDF Template' && <PdfTemplateTab />}
         {tab === 'Vehicles' && <VehiclesTab />}
         {tab === 'Items' && <ItemsTab />}
@@ -64,20 +65,20 @@ function CompanyTab() {
   };
 
   return (
-    <div className="max-w-3xl space-y-4 rounded-xl border border-slate-200 bg-white p-6">
-      <div className="flex flex-wrap items-center gap-4 rounded-lg border border-slate-200 bg-slate-50/60 p-4">
-        <div className="flex h-16 w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed border-slate-300 bg-white">
+    <div className="max-w-3xl space-y-4 rounded-xl border border-border bg-card p-6">
+      <div className="flex flex-wrap items-center gap-4 rounded-lg border border-border bg-muted/50 p-4">
+        <div className="flex h-16 w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed border-input bg-card">
           {form.logoUrl ? (
             <img src={form.logoUrl} alt="Company logo" className="max-h-14 max-w-24 object-contain" />
           ) : (
-            <span className="text-[11px] text-slate-400">No logo</span>
+            <span className="text-[11px] text-muted-foreground/80">No logo</span>
           )}
         </div>
         <div className="flex-1 min-w-48">
-          <p className="text-sm font-medium text-slate-700">Company logo (shown on PDFs)</p>
-          <p className="text-xs text-slate-500">Upload a PNG, JPG, or WebP image for the quotation PDF header.</p>
+          <p className="text-sm font-medium text-foreground/90">Company logo (shown on PDFs)</p>
+          <p className="text-xs text-muted-foreground">Upload a PNG, JPG, or WebP image for the quotation PDF header.</p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <label className="cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50">
+            <label className="cursor-pointer rounded-lg border border-input bg-card px-3 py-1.5 text-xs font-medium text-foreground/90 transition hover:bg-muted">
               {form.logoUrl ? 'Change logo' : 'Upload logo'}
               <input type="file" accept="image/png,image/jpeg,image/webp" onChange={handleLogoUpload} className="hidden" />
             </label>
@@ -120,7 +121,7 @@ function BankTab() {
   const set = (k: keyof BankDetails) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
   return (
-    <div className="max-w-3xl space-y-4 rounded-xl border border-slate-200 bg-white p-6">
+    <div className="max-w-3xl space-y-4 rounded-xl border border-border bg-card p-6">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Account name"><TextInput value={form.accountName} onChange={set('accountName')} /></Field>
         <Field label="Bank"><TextInput value={form.bank} onChange={set('bank')} /></Field>
@@ -135,6 +136,140 @@ function BankTab() {
         <Field label="GPay / UPI ID"><TextInput value={form.upi} onChange={set('upi')} /></Field>
       </div>
       <Button onClick={() => saveBank(form)}>Save bank details</Button>
+    </div>
+  );
+}
+
+function ThemeTab() {
+  const { state, saveAppTheme } = useStore();
+  const [saved, setSaved] = useState(false);
+  const current = state.appTheme;
+
+  const update = (patch: Partial<AppThemeSettings>) => {
+    saveAppTheme({ ...current, ...patch });
+    setSaved(true);
+    setTimeout(() => setSaved(false), 1800);
+  };
+
+  return (
+    <div className="max-w-4xl space-y-6 rounded-lg border border-border bg-card p-6 text-card-foreground shadow-sm">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-sm font-semibold text-foreground">App Theme & Appearance (shadcn/ui)</h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Changes apply immediately across the entire app and are saved to your browser settings.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          {saved && <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">Applied!</span>}
+          <Button variant="secondary" size="sm" onClick={() => update(DEFAULT_APP_THEME)}>
+            <RotateCcw className="h-3.5 w-3.5" /> Reset default
+          </Button>
+        </div>
+      </div>
+
+      {/* Color Presets */}
+      <div>
+        <span className="mb-2.5 block text-sm font-medium text-foreground">Color Preset</span>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {APP_THEME_PRESETS.map((preset) => {
+            const active = current.preset === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => update({ preset: preset.id })}
+                className={`rounded-lg border p-3.5 text-left transition ${
+                  active
+                    ? 'border-primary bg-accent/60 ring-1 ring-primary'
+                    : 'border-border bg-background hover:border-primary/50'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="flex overflow-hidden rounded-full border border-black/10">
+                      <span className="h-4 w-2.5" style={{ backgroundColor: preset.sidebarSwatch }} />
+                      <span className="h-4 w-2.5" style={{ backgroundColor: preset.swatch }} />
+                    </span>
+                    <span className="text-sm font-medium text-foreground">{preset.label}</span>
+                  </div>
+                  {active && <Check className="h-4 w-4 text-primary" />}
+                </div>
+                <p className="mt-1.5 text-xs text-muted-foreground">{preset.description}</p>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Mode & Border Radius */}
+      <div className="grid gap-6 sm:grid-cols-2">
+        <div>
+          <span className="mb-2 block text-sm font-medium text-foreground">Color Mode</span>
+          <div className="inline-flex rounded-lg border border-border bg-muted p-1">
+            <button
+              type="button"
+              onClick={() => update({ mode: 'light' })}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                current.mode === 'light' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <Sun className="h-3.5 w-3.5" /> Light
+            </button>
+            <button
+              type="button"
+              onClick={() => update({ mode: 'dark' })}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                current.mode === 'dark' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <Moon className="h-3.5 w-3.5" /> Dark
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <span className="mb-2 block text-sm font-medium text-foreground">Corner Radius</span>
+          <div className="inline-flex flex-wrap gap-1.5 rounded-lg border border-border bg-muted p-1">
+            {APP_RADIUS_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => update({ radius: opt.id })}
+                className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                  current.radius === opt.id
+                    ? 'bg-background text-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Live Preview */}
+      <div className="rounded-lg border border-border bg-background p-4">
+        <p className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">Live Component Preview</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button>Primary Action</Button>
+          <Button variant="secondary">Secondary</Button>
+          <Button variant="outline">Outline</Button>
+          <Button variant="destructive">Delete</Button>
+          <Badge color="primary">Active Theme</Badge>
+          <Badge color="green">Confirmed</Badge>
+          <Badge color="amber">Pending</Badge>
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <Field label="Sample Input">
+            <TextInput placeholder="Type here to preview focus ring…" />
+          </Field>
+          <div className="flex items-end pb-2">
+            <Toggle checked={current.mode === 'dark'} onChange={(v) => update({ mode: v ? 'dark' : 'light' })} label="Dark mode enabled" />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -166,30 +301,30 @@ function PdfTemplateTab() {
   };
 
   return (
-    <div className="max-w-4xl space-y-6 rounded-xl border border-slate-200 bg-white p-6">
+    <div className="max-w-4xl space-y-6 rounded-xl border border-border bg-card p-6">
       <div>
-        <h2 className="text-sm font-semibold text-slate-800">Default PDF template & theme (pdfcn)</h2>
-        <p className="mt-0.5 text-xs text-slate-500">
+        <h2 className="text-sm font-semibold text-foreground">Default PDF template & theme (pdfcn)</h2>
+        <p className="mt-0.5 text-xs text-muted-foreground">
           Configure how quotation PDFs look when viewed or downloaded. You can still override these per preview.
         </p>
       </div>
 
       {/* Company Logo quick-manage directly inside PDF Template settings */}
-      <div className="flex flex-wrap items-center gap-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4">
-        <div className="flex h-14 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed border-slate-300 bg-white">
+      <div className="flex flex-wrap items-center gap-4 rounded-lg border border-border bg-muted/60 p-4">
+        <div className="flex h-14 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed border-input bg-card">
           {state.company.logoUrl ? (
             <img src={state.company.logoUrl} alt="Company logo" className="max-h-12 max-w-20 object-contain" />
           ) : (
-            <span className="text-[11px] text-slate-400">No logo</span>
+            <span className="text-[11px] text-muted-foreground/80">No logo</span>
           )}
         </div>
         <div className="flex-1 min-w-48">
-          <p className="text-sm font-medium text-slate-800">PDF Header Logo</p>
-          <p className="text-xs text-slate-500">
+          <p className="text-sm font-medium text-foreground">PDF Header Logo</p>
+          <p className="text-xs text-muted-foreground">
             Synced with Company details. PNG, JPG, or WebP recommended.
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <label className="cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50">
+            <label className="cursor-pointer rounded-lg border border-input bg-card px-3 py-1 text-xs font-medium text-foreground/90 transition hover:bg-muted">
               {state.company.logoUrl ? 'Change logo' : 'Upload logo'}
               <input type="file" accept="image/png,image/jpeg,image/webp" onChange={handleLogoUpload} className="hidden" />
             </label>
@@ -207,7 +342,7 @@ function PdfTemplateTab() {
       </div>
 
       <div>
-        <span className="mb-2 block text-sm font-medium text-slate-700">Theme preset</span>
+        <span className="mb-2 block text-sm font-medium text-foreground/90">Theme preset</span>
         <div className="grid gap-2.5 sm:grid-cols-3">
           {PDF_THEME_OPTIONS.map((opt) => {
             const selected = form.theme === opt.id;
@@ -218,18 +353,18 @@ function PdfTemplateTab() {
                 onClick={() => setForm((f) => ({ ...f, theme: opt.id }))}
                 className={`rounded-lg border p-3 text-left transition ${
                   selected
-                    ? 'border-teal-600 bg-teal-50/60 ring-1 ring-teal-600/30'
-                    : 'border-slate-200 bg-white hover:border-slate-300'
+                    ? 'border-primary bg-accent/60 ring-1 ring-ring/30'
+                    : 'border-border bg-card hover:border-input'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-sm font-medium text-slate-800">
+                  <span className="flex items-center gap-2 text-sm font-medium text-foreground">
                     <span className="h-3 w-3 rounded-full border border-black/10" style={{ backgroundColor: opt.swatch }} />
                     {opt.label}
                   </span>
-                  {selected && <Check className="h-4 w-4 text-teal-700" />}
+                  {selected && <Check className="h-4 w-4 text-primary" />}
                 </div>
-                <p className="mt-1 text-xs text-slate-500">{opt.description}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{opt.description}</p>
               </button>
             );
           })}
@@ -259,7 +394,7 @@ function PdfTemplateTab() {
       </div>
 
       <div>
-        <span className="mb-2 block text-sm font-medium text-slate-700">Visible sections</span>
+        <span className="mb-2 block text-sm font-medium text-foreground/90">Visible sections</span>
         <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
           <Toggle
             checked={form.showBreakup}
@@ -317,7 +452,7 @@ function PdfTemplateTab() {
         </Field>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
+      <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
         <Button onClick={handleSave}>Save PDF settings</Button>
         {sampleQuotation && (
           <Button
@@ -344,22 +479,22 @@ function VehiclesTab() {
   const { state, upsertVehicle, removeVehicle } = useStore();
   const [editing, setEditing] = useState<VehicleType | null>(null);
   return (
-    <div className="max-w-3xl rounded-xl border border-slate-200 bg-white p-6">
+    <div className="max-w-3xl rounded-xl border border-border bg-card p-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-slate-800">Vehicle types</h2>
+        <h2 className="text-sm font-semibold text-foreground">Vehicle types</h2>
         <Button onClick={() => setEditing({ id: '', name: '', capacityCft: 0, active: true })}>
           <Plus className="h-4 w-4" /> Add vehicle
         </Button>
       </div>
       <table className="mt-4 w-full text-left text-sm">
-        <thead className="text-xs uppercase text-slate-400">
+        <thead className="text-xs uppercase text-muted-foreground/80">
           <tr><th className="py-2">Name</th><th className="py-2">Capacity (CFT)</th><th className="py-2">Active</th><th /></tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-border">
           {state.vehicles.map((v) => (
             <tr key={v.id}>
-              <td className="py-2.5 font-medium text-slate-700">{v.name}</td>
-              <td className="py-2.5 text-slate-600">{v.capacityCft}</td>
+              <td className="py-2.5 font-medium text-foreground/90">{v.name}</td>
+              <td className="py-2.5 text-muted-foreground">{v.capacityCft}</td>
               <td className="py-2.5">{v.active ? 'Yes' : 'No'}</td>
               <td className="py-2.5 text-right">
                 <Button variant="ghost" onClick={() => setEditing(v)}>Edit</Button>
@@ -393,9 +528,9 @@ function ItemsTab() {
   const [editing, setEditing] = useState<InventoryItem | null>(null);
   const [newCat, setNewCat] = useState('');
   return (
-    <div className="max-w-4xl rounded-xl border border-slate-200 bg-white p-6">
+    <div className="max-w-4xl rounded-xl border border-border bg-card p-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-slate-800">Inventory items</h2>
+        <h2 className="text-sm font-semibold text-foreground">Inventory items</h2>
         <Button onClick={() => setEditing({ id: '', categoryId: state.categories[0]?.id ?? '', name: '', cft: 0, active: true })}>
           <Plus className="h-4 w-4" /> Add item
         </Button>
@@ -407,15 +542,15 @@ function ItemsTab() {
         </Button>
       </div>
       <table className="mt-4 w-full text-left text-sm">
-        <thead className="text-xs uppercase text-slate-400">
+        <thead className="text-xs uppercase text-muted-foreground/80">
           <tr><th className="py-2">Item</th><th className="py-2">Category</th><th className="py-2">CFT</th><th className="py-2">Active</th><th /></tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-border">
           {state.items.map((i) => (
             <tr key={i.id}>
-              <td className="py-2.5 font-medium text-slate-700">{i.name}</td>
-              <td className="py-2.5 text-slate-600">{state.categories.find((c) => c.id === i.categoryId)?.name ?? '—'}</td>
-              <td className="py-2.5 text-slate-600">{i.cft}</td>
+              <td className="py-2.5 font-medium text-foreground/90">{i.name}</td>
+              <td className="py-2.5 text-muted-foreground">{state.categories.find((c) => c.id === i.categoryId)?.name ?? '—'}</td>
+              <td className="py-2.5 text-muted-foreground">{i.cft}</td>
               <td className="py-2.5">{i.active ? 'Yes' : 'No'}</td>
               <td className="py-2.5 text-right">
                 <Button variant="ghost" onClick={() => setEditing(i)}>Edit</Button>
@@ -453,25 +588,25 @@ function ChargesTab() {
   const { state, upsertParticular, removeParticular } = useStore();
   const [editing, setEditing] = useState<Particular | null>(null);
   return (
-    <div className="max-w-3xl rounded-xl border border-slate-200 bg-white p-6">
+    <div className="max-w-3xl rounded-xl border border-border bg-card p-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-sm font-semibold text-slate-800">Breakup charge heads & floor rate</h2>
-          <p className="text-xs text-slate-500">Default GST {state.gstPercent}% · Floor rate {formatINR(state.perFloorRate)} per floor</p>
+          <h2 className="text-sm font-semibold text-foreground">Breakup charge heads & floor rate</h2>
+          <p className="text-xs text-muted-foreground">Default GST {state.gstPercent}% · Floor rate {formatINR(state.perFloorRate)} per floor</p>
         </div>
         <Button onClick={() => setEditing({ id: '', name: '', defaultAmount: 0 })}>
           <Plus className="h-4 w-4" /> Add charge head
         </Button>
       </div>
       <table className="mt-4 w-full text-left text-sm">
-        <thead className="text-xs uppercase text-slate-400">
+        <thead className="text-xs uppercase text-muted-foreground/80">
           <tr><th className="py-2">Name</th><th className="py-2">Default amount</th><th /></tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-border">
           {state.particulars.map((p) => (
             <tr key={p.id}>
-              <td className="py-2.5 font-medium text-slate-700">{p.name}</td>
-              <td className="py-2.5 text-slate-600">{formatINR(p.defaultAmount)}</td>
+              <td className="py-2.5 font-medium text-foreground/90">{p.name}</td>
+              <td className="py-2.5 text-muted-foreground">{formatINR(p.defaultAmount)}</td>
               <td className="py-2.5 text-right">
                 <Button variant="ghost" onClick={() => setEditing(p)}>Edit</Button>
                 <Button variant="ghost" onClick={() => removeParticular(p.id)}><Trash2 className="h-4 w-4" /></Button>
@@ -502,24 +637,24 @@ function TermsTab() {
   const { state, upsertTerms } = useStore();
   const [editing, setEditing] = useState<TermsSet | null>(null);
   return (
-    <div className="max-w-3xl rounded-xl border border-slate-200 bg-white p-6">
+    <div className="max-w-3xl rounded-xl border border-border bg-card p-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-slate-800">Terms & conditions sets</h2>
+        <h2 className="text-sm font-semibold text-foreground">Terms & conditions sets</h2>
         <Button onClick={() => setEditing({ id: '', title: '', terms: '', isDefault: state.termsSets.length === 0 })}>
           <Plus className="h-4 w-4" /> Add set
         </Button>
       </div>
       <div className="mt-4 space-y-3">
         {state.termsSets.map((t) => (
-          <div key={t.id} className="rounded-lg border border-slate-200 p-4">
+          <div key={t.id} className="rounded-lg border border-border p-4">
             <div className="flex items-center justify-between">
-              <span className="font-medium text-slate-800">{t.title}</span>
+              <span className="font-medium text-foreground">{t.title}</span>
               <div className="flex items-center gap-2">
                 {t.isDefault && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs text-emerald-700">Default</span>}
                 <Button variant="ghost" onClick={() => setEditing(t)}>Edit</Button>
               </div>
             </div>
-            <pre className="mt-2 whitespace-pre-wrap font-sans text-xs text-slate-500">{t.terms.slice(0, 160)}…</pre>
+            <pre className="mt-2 whitespace-pre-wrap font-sans text-xs text-muted-foreground">{t.terms.slice(0, 160)}…</pre>
           </div>
         ))}
       </div>
@@ -552,24 +687,24 @@ function EmployeesTab() {
   const { state, upsertEmployee } = useStore();
   const [editing, setEditing] = useState<{ id: string; name: string; designation: string; phone: string; role: string } | null>(null);
   return (
-    <div className="max-w-3xl rounded-xl border border-slate-200 bg-white p-6">
+    <div className="max-w-3xl rounded-xl border border-border bg-card p-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-slate-800">Employees</h2>
+        <h2 className="text-sm font-semibold text-foreground">Employees</h2>
         <Button onClick={() => setEditing({ id: '', name: '', designation: '', phone: '', role: 'Staff' })}>
           <Plus className="h-4 w-4" /> Add employee
         </Button>
       </div>
       <table className="mt-4 w-full text-left text-sm">
-        <thead className="text-xs uppercase text-slate-400">
+        <thead className="text-xs uppercase text-muted-foreground/80">
           <tr><th className="py-2">Name</th><th className="py-2">Designation</th><th className="py-2">Role</th><th className="py-2">Phone</th><th /></tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-border">
           {state.employees.map((e) => (
             <tr key={e.id}>
-              <td className="py-2.5 font-medium text-slate-700">{e.name}</td>
-              <td className="py-2.5 text-slate-600">{e.designation}</td>
-              <td className="py-2.5 text-slate-600">{e.role}</td>
-              <td className="py-2.5 text-slate-600">{e.phone}</td>
+              <td className="py-2.5 font-medium text-foreground/90">{e.name}</td>
+              <td className="py-2.5 text-muted-foreground">{e.designation}</td>
+              <td className="py-2.5 text-muted-foreground">{e.role}</td>
+              <td className="py-2.5 text-muted-foreground">{e.phone}</td>
               <td className="py-2.5 text-right"><Button variant="ghost" onClick={() => setEditing(e)}>Edit</Button></td>
             </tr>
           ))}

@@ -1,3 +1,182 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 40% 98%;
+    --foreground: 222.2 47.4% 11.2%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 47.4% 11.2%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 47.4% 11.2%;
+
+    /* Default MoveRelaxed Teal */
+    --primary: 175 77% 26%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+
+    --accent: 166 76% 94%;
+    --accent-foreground: 175 84% 22%;
+
+    --destructive: 346.8 77.2% 49.8%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 84%;
+    --ring: 175 77% 26%;
+
+    --radius: 0.5rem;
+
+    --sidebar: 176 61% 19%;
+    --sidebar-foreground: 166 76% 97%;
+    --sidebar-muted: 171 77% 78%;
+    --sidebar-accent: 175 77% 26%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 175 56% 24%;
+  }
+
+  .dark {
+    --background: 222.2 47.4% 9%;
+    --foreground: 210 40% 96%;
+
+    --card: 222.2 47.4% 12%;
+    --card-foreground: 210 40% 96%;
+
+    --popover: 222.2 47.4% 12%;
+    --popover-foreground: 210 40% 96%;
+
+    --primary: 173 68% 40%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 217.2 32.6% 18%;
+    --secondary-foreground: 210 40% 96%;
+
+    --muted: 217.2 32.6% 18%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --accent: 175 45% 20%;
+    --accent-foreground: 166 76% 92%;
+
+    --destructive: 347 72% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 217.2 32.6% 22%;
+    --input: 217.2 32.6% 26%;
+    --ring: 173 68% 40%;
+
+    --sidebar: 222.2 47.4% 7%;
+    --sidebar-foreground: 210 40% 96%;
+    --sidebar-muted: 215 20.2% 65.1%;
+    --sidebar-accent: 173 68% 32%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 217.2 32.6% 16%;
+  }
+
+  /* Theme Presets */
+  [data-theme='blue'] {
+    --primary: 221.2 83.2% 48%;
+    --ring: 221.2 83.2% 48%;
+    --accent: 214 95% 94%;
+    --accent-foreground: 224 76% 32%;
+    --sidebar: 224 64% 25%;
+    --sidebar-accent: 221 83% 44%;
+    --sidebar-border: 224 58% 31%;
+    --sidebar-muted: 213 94% 82%;
+  }
+  .dark[data-theme='blue'] {
+    --primary: 217.2 91.2% 59.8%;
+    --ring: 217.2 91.2% 59.8%;
+    --accent: 221 45% 22%;
+    --accent-foreground: 214 95% 92%;
+    --sidebar-accent: 221 83% 40%;
+  }
+
+  [data-theme='emerald'] {
+    --primary: 161 94% 24%;
+    --ring: 161 94% 24%;
+    --accent: 152 81% 94%;
+    --accent-foreground: 163 88% 20%;
+    --sidebar: 164 86% 16%;
+    --sidebar-accent: 161 94% 24%;
+    --sidebar-border: 163 72% 22%;
+    --sidebar-muted: 156 72% 76%;
+  }
+  .dark[data-theme='emerald'] {
+    --primary: 158 64% 42%;
+    --ring: 158 64% 42%;
+    --accent: 163 45% 19%;
+    --accent-foreground: 152 81% 90%;
+    --sidebar-accent: 161 84% 30%;
+  }
+
+  [data-theme='violet'] {
+    --primary: 262.1 76% 50%;
+    --ring: 262.1 76% 50%;
+    --accent: 260 100% 96%;
+    --accent-foreground: 263 70% 34%;
+    --sidebar: 274 87% 19%;
+    --sidebar-accent: 262 76% 45%;
+    --sidebar-border: 271 65% 26%;
+    --sidebar-muted: 267 90% 84%;
+  }
+  .dark[data-theme='violet'] {
+    --primary: 263.4 70% 60%;
+    --ring: 263.4 70% 60%;
+    --accent: 263 40% 22%;
+    --accent-foreground: 260 100% 94%;
+    --sidebar-accent: 262 70% 42%;
+  }
+
+  [data-theme='amber'] {
+    --primary: 32 95% 37%;
+    --ring: 32 95% 37%;
+    --accent: 48 96% 92%;
+    --accent-foreground: 26 90% 28%;
+    --sidebar: 24 89% 14%;
+    --sidebar-accent: 32 95% 36%;
+    --sidebar-border: 26 70% 22%;
+    --sidebar-muted: 43 96% 78%;
+  }
+  .dark[data-theme='amber'] {
+    --primary: 38 92% 50%;
+    --ring: 38 92% 50%;
+    --accent: 30 45% 20%;
+    --accent-foreground: 48 96% 90%;
+    --sidebar-accent: 32 88% 36%;
+  }
+
+  [data-theme='slate'] {
+    --primary: 222.2 47.4% 11.2%;
+    --ring: 222.2 47.4% 11.2%;
+    --accent: 210 40% 94%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --sidebar: 222.2 47.4% 11.2%;
+    --sidebar-accent: 215 27.9% 22%;
+    --sidebar-border: 217 32% 18%;
+    --sidebar-muted: 215 20% 70%;
+  }
+  .dark[data-theme='slate'] {
+    --primary: 210 40% 92%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --ring: 210 40% 80%;
+    --accent: 217.2 32.6% 20%;
+    --accent-foreground: 210 40% 96%;
+    --sidebar-accent: 217.2 32.6% 20%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}

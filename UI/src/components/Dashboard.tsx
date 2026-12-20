@@ -109,20 +109,20 @@ export default function Dashboard({ onNavigate }: { onNavigate: (tab: string) =>
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm">
         <div className="flex items-center gap-3.5">
           {state.company.logoUrl ? (
-            <div className="flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-1">
+            <div className="flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted p-1">
               <img src={state.company.logoUrl} alt={state.company.name} className="max-h-10 max-w-14 object-contain" />
             </div>
           ) : (
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-teal-700 text-white">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
               <Truck className="h-6 w-6" />
             </div>
           )}
           <div>
-            <h1 className="text-xl font-semibold text-slate-900">{state.company.name}</h1>
-            <p className="text-xs text-slate-500">
+            <h1 className="text-xl font-semibold text-foreground">{state.company.name}</h1>
+            <p className="text-xs text-muted-foreground">
               {state.company.city}, {state.company.state} · GSTIN: {state.company.gstin || 'Not set'} · PDF Theme: {activeThemeLabel}
             </p>
           </div>
@@ -178,13 +178,13 @@ export default function Dashboard({ onNavigate }: { onNavigate: (tab: string) =>
         {/* Left 2 Columns */}
         <div className="space-y-6 lg:col-span-2">
           {/* Quotation Pipeline */}
-          <section className="rounded-xl border border-slate-200 bg-white p-5">
+          <section className="rounded-xl border border-border bg-card p-5">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-semibold text-slate-900">Quotation Pipeline</h2>
-                <p className="text-xs text-slate-500">Status breakdown across {state.quotations.length} quotations</p>
+                <h2 className="text-sm font-semibold text-foreground">Quotation Pipeline</h2>
+                <p className="text-xs text-muted-foreground">Status breakdown across {state.quotations.length} quotations</p>
               </div>
-              <span className="rounded-full bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800">
+              <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-primary">
                 {stats.conversionPct}% conversion
               </span>
             </div>
@@ -211,22 +211,22 @@ export default function Dashboard({ onNavigate }: { onNavigate: (tab: string) =>
           </section>
 
           {/* Recent Quotations */}
-          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-              <h2 className="text-sm font-semibold text-slate-900">Recent Quotations</h2>
+          <section className="overflow-hidden rounded-xl border border-border bg-card">
+            <div className="flex items-center justify-between border-b border-border px-5 py-4">
+              <h2 className="text-sm font-semibold text-foreground">Recent Quotations</h2>
               <button
                 onClick={() => onNavigate('Quotations')}
-                className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
               >
                 View all <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </div>
             {recentQuotations.length === 0 ? (
-              <p className="px-5 py-6 text-sm text-slate-500">No quotations created yet.</p>
+              <p className="px-5 py-6 text-sm text-muted-foreground">No quotations created yet.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                  <thead className="bg-muted text-xs uppercase tracking-wide text-muted-foreground">
                     <tr>
                       <th className="px-5 py-2.5 font-medium">Number</th>
                       <th className="px-5 py-2.5 font-medium">Client</th>
@@ -235,13 +235,13 @@ export default function Dashboard({ onNavigate }: { onNavigate: (tab: string) =>
                       <th className="px-5 py-2.5 font-medium">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-border">
                     {recentQuotations.map((q) => (
-                      <tr key={q.id} className="hover:bg-slate-50">
-                        <td className="px-5 py-2.5 font-medium text-teal-800">{q.number || '—'}</td>
-                        <td className="px-5 py-2.5 text-slate-700">{clientName(q.clientId)}</td>
-                        <td className="px-5 py-2.5 text-slate-600">{q.fromCity || '—'} → {q.toCity || '—'}</td>
-                        <td className="px-5 py-2.5 text-right font-medium text-slate-800">
+                      <tr key={q.id} className="hover:bg-muted">
+                        <td className="px-5 py-2.5 font-medium text-primary">{q.number || '—'}</td>
+                        <td className="px-5 py-2.5 text-foreground/90">{clientName(q.clientId)}</td>
+                        <td className="px-5 py-2.5 text-muted-foreground">{q.fromCity || '—'} → {q.toCity || '—'}</td>
+                        <td className="px-5 py-2.5 text-right font-medium text-foreground">
                           {formatINR(quotationTotals(q).gross)}
                         </td>
                         <td className="px-5 py-2.5">
@@ -258,30 +258,30 @@ export default function Dashboard({ onNavigate }: { onNavigate: (tab: string) =>
           </section>
 
           {/* Upcoming Movements */}
-          <section className="rounded-xl border border-slate-200 bg-white p-5">
+          <section className="rounded-xl border border-border bg-card p-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <CalendarClock className="h-4 w-4 text-teal-700" />
-                <h2 className="text-sm font-semibold text-slate-900">Upcoming Movements (Next 14 Days)</h2>
+                <CalendarClock className="h-4 w-4 text-primary" />
+                <h2 className="text-sm font-semibold text-foreground">Upcoming Movements (Next 14 Days)</h2>
               </div>
               <button
                 onClick={() => onNavigate('Jobs')}
-                className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
               >
                 Manage jobs <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </div>
             {upcoming.length === 0 ? (
-              <p className="mt-3 text-sm text-slate-500">No moves scheduled in the next 14 days.</p>
+              <p className="mt-3 text-sm text-muted-foreground">No moves scheduled in the next 14 days.</p>
             ) : (
-              <ul className="mt-3 divide-y divide-slate-100">
+              <ul className="mt-3 divide-y divide-border">
                 {upcoming.map((j) => (
                   <li key={j.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
                     <div>
-                      <p className="font-medium text-slate-800">
+                      <p className="font-medium text-foreground">
                         {j.number} · {clientName(j.clientId)}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-muted-foreground">
                         {j.fromAddress.split(',')[0]} → {j.toAddress.split(',')[0]}
                         {j.vehicleName ? ` · ${j.vehicleName}` : ''}
                         {j.supervisor ? ` · Sup: ${j.supervisor}` : ''}
@@ -289,7 +289,7 @@ export default function Dashboard({ onNavigate }: { onNavigate: (tab: string) =>
                     </div>
                     <div className="flex items-center gap-2">
                       <Badge color={j.status === 'In Progress' ? 'blue' : 'amber'}>{j.status}</Badge>
-                      <span className="text-xs font-medium text-slate-600">{formatDate(j.movementDate)}</span>
+                      <span className="text-xs font-medium text-muted-foreground">{formatDate(j.movementDate)}</span>
                     </div>
                   </li>
                 ))}
@@ -301,25 +301,25 @@ export default function Dashboard({ onNavigate }: { onNavigate: (tab: string) =>
         {/* Right Column */}
         <div className="space-y-6">
           {/* Collections Summary */}
-          <section className="rounded-xl border border-slate-200 bg-white p-5">
-            <h2 className="text-sm font-semibold text-slate-900">Collections Overview</h2>
-            <p className="mt-0.5 text-xs text-slate-500">Advance + recorded job payments</p>
-            <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+          <section className="rounded-xl border border-border bg-card p-5">
+            <h2 className="text-sm font-semibold text-foreground">Collections Overview</h2>
+            <p className="mt-0.5 text-xs text-muted-foreground">Advance + recorded job payments</p>
+            <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-muted">
               <div
                 className="h-full rounded-full bg-emerald-500 transition-all"
                 style={{ width: `${stats.collectionPct}%` }}
               />
             </div>
             <div className="mt-3 space-y-2 text-sm">
-              <div className="flex justify-between text-slate-600">
+              <div className="flex justify-between text-muted-foreground">
                 <span>Total job value</span>
-                <span className="font-medium text-slate-800">{formatINR(stats.totalJobValue)}</span>
+                <span className="font-medium text-foreground">{formatINR(stats.totalJobValue)}</span>
               </div>
-              <div className="flex justify-between text-slate-600">
+              <div className="flex justify-between text-muted-foreground">
                 <span>Collected</span>
                 <span className="font-medium text-emerald-700">{formatINR(stats.collected)}</span>
               </div>
-              <div className="flex justify-between border-t border-slate-100 pt-2 text-slate-700">
+              <div className="flex justify-between border-t border-border pt-2 text-foreground/90">
                 <span className="font-medium">Balance due</span>
                 <span className="font-semibold text-rose-600">{formatINR(stats.outstanding)}</span>
               </div>
@@ -327,14 +327,14 @@ export default function Dashboard({ onNavigate }: { onNavigate: (tab: string) =>
           </section>
 
           {/* Setup Checklist */}
-          <section className="rounded-xl border border-slate-200 bg-white p-5">
+          <section className="rounded-xl border border-border bg-card p-5">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-900">Admin Setup Checklist</h2>
-              <span className="text-xs font-semibold text-teal-700">{setupPct}%</span>
+              <h2 className="text-sm font-semibold text-foreground">Admin Setup Checklist</h2>
+              <span className="text-xs font-semibold text-primary">{setupPct}%</span>
             </div>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
               <div
-                className="h-full rounded-full bg-teal-600 transition-all"
+                className="h-full rounded-full bg-primary transition-all"
                 style={{ width: `${setupPct}%` }}
               />
             </div>
@@ -346,7 +346,7 @@ export default function Dashboard({ onNavigate }: { onNavigate: (tab: string) =>
                   ) : (
                     <Circle className="h-4 w-4 shrink-0 text-slate-300" />
                   )}
-                  <span className={item.done ? 'text-slate-400 line-through' : 'text-slate-700 font-medium'}>
+                  <span className={item.done ? 'text-muted-foreground/80 line-through' : 'text-foreground/90 font-medium'}>
                     {item.label}
                   </span>
                 </li>
@@ -354,35 +354,35 @@ export default function Dashboard({ onNavigate }: { onNavigate: (tab: string) =>
             </ul>
             <button
               onClick={() => onNavigate('Admin')}
-              className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-teal-700 hover:underline"
+              className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
             >
               <Settings className="h-3.5 w-3.5" /> Open admin configuration →
             </button>
           </section>
 
           {/* Config Snapshot */}
-          <section className="rounded-xl border border-slate-200 bg-white p-5">
-            <h2 className="text-sm font-semibold text-slate-900">Configuration Snapshot</h2>
+          <section className="rounded-xl border border-border bg-card p-5">
+            <h2 className="text-sm font-semibold text-foreground">Configuration Snapshot</h2>
             <dl className="mt-3 grid grid-cols-2 gap-3 text-xs">
-              <div className="rounded-lg bg-slate-50 p-2.5">
-                <dt className="text-slate-500">Vehicles</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-slate-800">
+              <div className="rounded-lg bg-muted p-2.5">
+                <dt className="text-muted-foreground">Vehicles</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-foreground">
                   {state.vehicles.filter((v) => v.active).length} active
                 </dd>
               </div>
-              <div className="rounded-lg bg-slate-50 p-2.5">
-                <dt className="text-slate-500">Inventory items</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-slate-800">
+              <div className="rounded-lg bg-muted p-2.5">
+                <dt className="text-muted-foreground">Inventory items</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-foreground">
                   {state.items.filter((i) => i.active).length} items
                 </dd>
               </div>
-              <div className="rounded-lg bg-slate-50 p-2.5">
-                <dt className="text-slate-500">Default GST</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-slate-800">{state.gstPercent}%</dd>
+              <div className="rounded-lg bg-muted p-2.5">
+                <dt className="text-muted-foreground">Default GST</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-foreground">{state.gstPercent}%</dd>
               </div>
-              <div className="rounded-lg bg-slate-50 p-2.5">
-                <dt className="text-slate-500">Floor rate</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-slate-800">{formatINR(state.perFloorRate)}</dd>
+              <div className="rounded-lg bg-muted p-2.5">
+                <dt className="text-muted-foreground">Floor rate</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-foreground">{formatINR(state.perFloorRate)}</dd>
               </div>
             </dl>
           </section>
@@ -409,7 +409,7 @@ function KpiCard({
 }) {
   const tones = {
     sky: 'bg-sky-50 text-sky-700',
-    teal: 'bg-teal-50 text-teal-700',
+    teal: 'bg-accent text-primary',
     amber: 'bg-amber-50 text-amber-700',
     rose: 'bg-rose-50 text-rose-700',
     emerald: 'bg-emerald-50 text-emerald-700',
@@ -419,16 +419,16 @@ function KpiCard({
     <button
       type="button"
       onClick={onClick}
-      className="group rounded-xl border border-slate-200 bg-white p-5 text-left transition hover:border-teal-300 hover:shadow-sm"
+      className="group rounded-xl border border-border bg-card p-5 text-left transition hover:border-primary/50 hover:shadow-sm"
     >
       <div className="flex items-start justify-between gap-2">
-        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
         <span className={`rounded-lg p-2 ${tones[tone]}`}>
           <Icon className="h-4 w-4" />
         </span>
       </div>
-      <p className="mt-2 text-2xl font-semibold text-slate-900">{value}</p>
-      <p className="mt-1 text-xs text-slate-500 group-hover:text-slate-600">{sub}</p>
+      <p className="mt-2 text-2xl font-semibold text-foreground">{value}</p>
+      <p className="mt-1 text-xs text-muted-foreground group-hover:text-muted-foreground">{sub}</p>
     </button>
   );
 }
@@ -446,15 +446,15 @@ function PipelineBar({
 }) {
   const pct = total > 0 ? Math.round((count / total) * 100) : 0;
   return (
-    <div className="rounded-lg bg-slate-50 p-3">
+    <div className="rounded-lg bg-muted p-3">
       <div className="flex items-baseline justify-between">
-        <span className="text-xs font-medium text-slate-600">{label}</span>
-        <span className="text-sm font-semibold text-slate-900">{count}</span>
+        <span className="text-xs font-medium text-muted-foreground">{label}</span>
+        <span className="text-sm font-semibold text-foreground">{count}</span>
       </div>
-      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
         <div className={`h-full rounded-full ${barClass}`} style={{ width: `${pct}%` }} />
       </div>
-      <p className="mt-1 text-[11px] text-slate-500">{pct}% of total</p>
+      <p className="mt-1 text-[11px] text-muted-foreground">{pct}% of total</p>
     </div>
   );
 }

@@ -1,14 +1,16 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { AppState, BankDetails, Client, CompanyDetails, Job, PdfSettings, Quotation } from './types';
+import type { AppState, AppThemeSettings, BankDetails, Client, CompanyDetails, Job, PdfSettings, Quotation } from './types';
 import { demoState } from './demo';
 import { uid } from './lib';
+import { applyAppTheme, loadSavedAppTheme } from './lib/app-theme';
 
 interface Store {
   state: AppState;
   saveCompany: (c: CompanyDetails) => void;
   saveBank: (b: BankDetails) => void;
   savePdfSettings: (p: PdfSettings) => void;
+  saveAppTheme: (t: AppThemeSettings) => void;
   upsertClient: (c: Client) => void;
   upsertQuotation: (q: Quotation) => void;
   nextQuotationNumber: () => string;
@@ -29,7 +31,14 @@ interface Store {
 const StoreContext = createContext<Store | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AppState>(demoState);
+  const [state, setState] = useState<AppState>(() => ({
+    ...demoState,
+    appTheme: loadSavedAppTheme(),
+  }));
+
+  useEffect(() => {
+    applyAppTheme(state.appTheme);
+  }, [state.appTheme]);
 
   const patch = useCallback((fn: (s: AppState) => AppState) => {
     setState((s) => fn({ ...s }));
@@ -41,6 +50,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       saveCompany: (company) => patch((s) => ({ ...s, company })),
       saveBank: (bank) => patch((s) => ({ ...s, bank })),
       savePdfSettings: (pdfSettings) => patch((s) => ({ ...s, pdfSettings })),
+      saveAppTheme: (appTheme) => patch((s) => ({ ...s, appTheme })),
       upsertClient: (c) =>
         patch((s) => {
           const exists = s.clients.some((x) => x.id === c.id);

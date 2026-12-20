@@ -93,8 +93,8 @@ export default function Clients() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">Clients</h1>
-          <p className="text-sm text-slate-500">{state.clients.length} total</p>
+          <h1 className="text-xl font-semibold text-foreground">Clients</h1>
+          <p className="text-sm text-muted-foreground">{state.clients.length} total</p>
         </div>
         <Button onClick={() => { setEditing(blank()); setErrors({}); }}>
           <Plus className="h-4 w-4" /> Add client
@@ -102,13 +102,13 @@ export default function Clients() {
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <div className="flex rounded-lg border border-slate-300 bg-white p-0.5">
+        <div className="flex rounded-lg border border-input bg-card p-0.5">
           {(['All', 'B2C', 'B2B'] as const).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
               className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
-                tab === t ? 'bg-teal-700 text-white' : 'text-slate-600 hover:bg-slate-100'
+                tab === t ? 'bg-primary text-white' : 'text-muted-foreground hover:bg-muted'
               }`}
             >
               {t}
@@ -116,7 +116,7 @@ export default function Clients() {
           ))}
         </div>
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/80" />
           <TextInput
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -126,7 +126,7 @@ export default function Clients() {
         </div>
       </div>
 
-      <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
         {filtered.length === 0 ? (
           <div className="p-6">
             <EmptyState title="No clients found" hint="Try a different search or add a new client." />
@@ -134,7 +134,7 @@ export default function Clients() {
         ) : (
           <>
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+            <thead className="bg-muted text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
                 <th className="px-5 py-3 font-medium">Name</th>
                 <th className="px-5 py-3 font-medium">Type</th>
@@ -144,25 +144,25 @@ export default function Clients() {
                 <th className="px-5 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-border">
               {paginatedClients.map((c) => (
-                <tr key={c.id} className="hover:bg-slate-50 transition-colors">
+                <tr key={c.id} className="hover:bg-muted transition-colors">
                   <td className="px-5 py-3">
-                    <button onClick={() => setViewing(c)} className="font-medium text-teal-800 hover:underline">
+                    <button onClick={() => setViewing(c)} className="font-medium text-primary hover:underline">
                       {c.type === 'B2B' ? c.businessName : c.name}
                     </button>
-                    <div className="text-xs text-slate-500">{c.email}</div>
+                    <div className="text-xs text-muted-foreground">{c.email}</div>
                   </td>
                   <td className="px-5 py-3"><Badge color={c.type === 'B2B' ? 'blue' : 'slate'}>{c.type}</Badge></td>
-                  <td className="px-5 py-3 text-slate-600">{c.phone}</td>
-                  <td className="px-5 py-3 text-slate-600">{c.city || '—'}</td>
+                  <td className="px-5 py-3 text-muted-foreground">{c.phone}</td>
+                  <td className="px-5 py-3 text-muted-foreground">{c.city || '—'}</td>
                   <td className="px-5 py-3">
                     <Button
                       variant="secondary"
                       className="!px-3 !py-1.5 text-xs"
                       onClick={() => window.dispatchEvent(new CustomEvent('goto-quotation', { detail: c.id }))}
                     >
-                      <FilePlus2 className="h-3.5 w-3.5 text-teal-700" /> Generate quote
+                      <FilePlus2 className="h-3.5 w-3.5 text-primary" /> Generate quote
                     </Button>
                   </td>
                   <td className="px-5 py-3 text-right">
@@ -200,8 +200,8 @@ export default function Clients() {
                   onClick={() => setEditing({ ...editing, type: t })}
                   className={`flex-1 rounded-lg border px-4 py-2.5 text-sm font-medium transition ${
                     editing.type === t
-                      ? 'border-teal-700 bg-teal-50 text-teal-800'
-                      : 'border-slate-300 text-slate-600 hover:bg-slate-50'
+                      ? 'border-primary bg-accent text-primary'
+                      : 'border-input text-muted-foreground hover:bg-muted'
                   }`}
                 >
                   {t === 'B2C' ? 'B2C — Individual' : 'B2B — Business'}
@@ -269,7 +269,7 @@ export default function Clients() {
               onChange={(v) => setEditing({ ...editing, status: v ? 'Active' : 'Inactive' })}
               label={editing.status === 'Active' ? 'Active' : 'Inactive'}
             />
-            <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+            <div className="flex justify-end gap-2 border-t border-border pt-4">
               <Button variant="secondary" onClick={() => setEditing(null)}>Cancel</Button>
               <Button onClick={save}>Save client</Button>
             </div>
@@ -296,7 +296,7 @@ function ClientDetail({ client }: { client: Client }) {
   return (
     <div>
       <div className="flex flex-wrap items-center gap-3">
-        <h3 className="text-lg font-semibold text-slate-900">
+        <h3 className="text-lg font-semibold text-foreground">
           {client.type === 'B2B' ? client.businessName : client.name}
         </h3>
         <Badge color={client.type === 'B2B' ? 'blue' : 'slate'}>{client.type}</Badge>
@@ -312,7 +312,7 @@ function ClientDetail({ client }: { client: Client }) {
           Create quotation
         </Button>
       </div>
-      <div className="mt-2 grid gap-1 text-sm text-slate-600 sm:grid-cols-2">
+      <div className="mt-2 grid gap-1 text-sm text-muted-foreground sm:grid-cols-2">
         <span>{client.phone}</span>
         <span>{client.email}</span>
         {client.address && <span className="sm:col-span-2">{client.address}, {client.city}</span>}
@@ -323,13 +323,13 @@ function ClientDetail({ client }: { client: Client }) {
           </>
         )}
       </div>
-      <div className="mt-4 flex gap-1 border-b border-slate-200">
+      <div className="mt-4 flex gap-1 border-b border-border">
         {(['Quotations', 'Jobs', 'Communication'] as const).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
             className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition ${
-              tab === t ? 'border-teal-700 text-teal-800' : 'border-transparent text-slate-500 hover:text-slate-700'
+              tab === t ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground/90'
             }`}
           >
             {t} ({t === 'Quotations' ? quotes.length : t === 'Jobs' ? jobs.length : comms.length})
@@ -340,9 +340,9 @@ function ClientDetail({ client }: { client: Client }) {
         {tab === 'Quotations' &&
           (quotes.length ? (
             quotes.map((q) => (
-              <div key={q.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-4 py-2.5 text-sm">
+              <div key={q.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border px-4 py-2.5 text-sm">
                 <div className="flex items-center gap-2">
-                  <span className="font-medium text-slate-800">{q.number}</span>
+                  <span className="font-medium text-foreground">{q.number}</span>
                   <Badge color={q.status === 'Confirmed' ? 'green' : 'amber'}>{q.status}</Badge>
                 </div>
                 <div className="flex items-center gap-1">
@@ -366,32 +366,32 @@ function ClientDetail({ client }: { client: Client }) {
               </div>
             ))
           ) : (
-            <p className="text-sm text-slate-500">No quotations yet.</p>
+            <p className="text-sm text-muted-foreground">No quotations yet.</p>
           ))}
         {tab === 'Jobs' &&
           (jobs.length ? (
             jobs.map((j) => (
-              <div key={j.id} className="flex items-center justify-between rounded-lg border border-slate-200 px-4 py-2.5 text-sm">
-                <span className="font-medium text-slate-800">{j.number}</span>
-                <span className="text-slate-500">{j.status}</span>
+              <div key={j.id} className="flex items-center justify-between rounded-lg border border-border px-4 py-2.5 text-sm">
+                <span className="font-medium text-foreground">{j.number}</span>
+                <span className="text-muted-foreground">{j.status}</span>
               </div>
             ))
           ) : (
-            <p className="text-sm text-slate-500">No jobs yet.</p>
+            <p className="text-sm text-muted-foreground">No jobs yet.</p>
           ))}
         {tab === 'Communication' &&
           (comms.length ? (
             comms.map((c) => (
-              <div key={c.id} className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm">
+              <div key={c.id} className="rounded-lg border border-border px-4 py-2.5 text-sm">
                 <div className="flex items-center justify-between">
-                  <span className="font-medium text-slate-800">{c.channel} — {c.documentType}</span>
-                  <span className="text-xs text-slate-400">{new Date(c.sentOn).toLocaleString('en-IN')}</span>
+                  <span className="font-medium text-foreground">{c.channel} — {c.documentType}</span>
+                  <span className="text-xs text-muted-foreground/80">{new Date(c.sentOn).toLocaleString('en-IN')}</span>
                 </div>
-                <p className="text-slate-600">{c.message}</p>
+                <p className="text-muted-foreground">{c.message}</p>
               </div>
             ))
           ) : (
-            <p className="text-sm text-slate-500">No communication history yet.</p>
+            <p className="text-sm text-muted-foreground">No communication history yet.</p>
           ))}
       </div>
       <QuotationPdfModal

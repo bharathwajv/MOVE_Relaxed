@@ -81,7 +81,20 @@ This document summarizes **all features available in the repository** and **all 
   - **Recent Quotations** summary table and **Upcoming Movements (Next 14 Days)** list showing vehicle & supervisor.
   - **Collections Overview** bar, **Admin Setup Checklist** (fixed logo check to inspect `company.logoUrl` instead of `website`) with completion %, and **Configuration Snapshot** card.
 
-### G. API Documentation Updates (`UI/API_DOC.md`)
+### G. shadcn/ui Migration & Configurable Theme Settings
+- **Added shadcn/ui setup**: `UI/components.json`, `UI/src/lib/utils.ts` (`cn` helper), updated `UI/tailwind.config.js` with `darkMode: ['class']`, CSS variable tokens, `borderRadius`, and `tailwindcss-animate`.
+- **Installed packages**: `clsx`, `tailwind-merge`, `class-variance-authority`, `tailwindcss-animate`, `@radix-ui/react-dialog`, `@radix-ui/react-label`, `@radix-ui/react-switch`, `@radix-ui/react-slot`, `@radix-ui/react-tabs`.
+- **Created shadcn/ui primitives** under `UI/src/components/ui/`: `button.tsx`, `badge.tsx`, `card.tsx`, `dialog.tsx`, `input.tsx`, `label.tsx`, `switch.tsx`, `textarea.tsx`, `tabs.tsx`, `table.tsx`, and barrel `index.ts`.
+- **Updated `UI/src/components/ui.tsx`** to wrap shadcn/ui primitives so all existing forms, modals, toggles, buttons, badges, and pagination inherit Radix accessibility and live CSS variable theming.
+- **Created theme engine (`UI/src/lib/app-theme.ts` + `UI/src/index.css`)**:
+  - 6 configurable color presets (`teal`, `blue`, `emerald`, `violet`, `amber`, `slate`)
+  - Light / Dark color mode (`.dark` class) with quick toggle in the sidebar
+  - 4 corner radius presets (`Sharp`, `Rounded`, `Soft`, `Pill`)
+  - Persisted in `localStorage` and wired through `StoreProvider` (`appTheme`, `saveAppTheme`).
+- **Added Admin → Theme tab** (`UI/src/components/Admin.tsx`) with color preset cards, mode toggle, radius picker, reset button, and live component preview. Migrated Admin tab bar to shadcn `Tabs`.
+- **Migrated screens to semantic theme tokens** (`bg-background`, `bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`, `bg-primary`, `bg-sidebar`, etc.) across `Shell`, `Dashboard`, `Clients`, `Quotations`, `Jobs`, `Admin`, `ClientSearchSelect`, `Login`, `Onboarding`, and `QuotationPdfModal`.
+
+### H. API Documentation Updates (`UI/API_DOC.md`)
 - Fixed duplicated/corrupted text that existed inside Section 2 (Clients).
 - Added a unified **Pagination Convention** section (`page`, `pageSize` request params and `{ data, page, pageSize, total, totalPages }` response shape).
 - Updated **Clients**, **Quotations**, **Jobs**, and **Super Admin** list endpoints with pagination parameters and full example responses.

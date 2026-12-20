@@ -22,16 +22,16 @@ export default function Login({ onLogin, onRegister }: Props) {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-100 px-4">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-lg">
+    <div className="flex min-h-screen items-center justify-center bg-muted px-4">
+      <div className="w-full max-w-sm rounded-2xl bg-card p-8 shadow-lg">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-700 text-white">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-white">
             <Truck className="h-5 w-5" />
           </span>
-          <span className="text-lg font-semibold text-slate-900">MoveRelaxed</span>
+          <span className="text-lg font-semibold text-foreground">MoveRelaxed</span>
         </div>
-        <h1 className="mt-6 text-xl font-semibold text-slate-900">Sign in</h1>
-        <p className="mt-1 text-sm text-slate-500">Welcome back. Enter your company credentials.</p>
+        <h1 className="mt-6 text-xl font-semibold text-foreground">Sign in</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Welcome back. Enter your company credentials.</p>
         <form onSubmit={submit} className="mt-6 space-y-4">
           <Field label="Email" required>
             <TextInput
@@ -53,9 +53,9 @@ export default function Login({ onLogin, onRegister }: Props) {
             Sign in
           </Button>
         </form>
-        <p className="mt-4 text-center text-sm text-slate-500">
+        <p className="mt-4 text-center text-sm text-muted-foreground">
           New company?{' '}
-          <button onClick={onRegister} className="font-medium text-teal-700 hover:underline">
+          <button onClick={onRegister} className="font-medium text-primary hover:underline">
             Register here
           </button>
         </p>

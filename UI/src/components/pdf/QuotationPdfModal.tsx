@@ -205,16 +205,16 @@ export function QuotationPdfModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-3 sm:p-5 backdrop-blur-[2px]">
-      <div className="flex h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+      <div className="flex h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
         {/* Modal Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-3.5">
+        <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3.5">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
               <FileText className="h-5 w-5" />
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="truncate text-base font-semibold text-slate-900">
+                <h2 className="truncate text-base font-semibold text-foreground">
                   Quotation {quotation.number || 'Draft'}
                 </h2>
                 <Badge
@@ -229,13 +229,13 @@ export function QuotationPdfModal({
                   {quotation.status}
                 </Badge>
                 {pdfBytes && !loading && (
-                  <span className="hidden rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 sm:inline-flex">
+                  <span className="hidden rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground sm:inline-flex">
                     {formatFileSize(pdfBytes.byteLength)}
                     {durationMs !== null ? ` · ${durationMs} ms` : ''}
                   </span>
                 )}
               </div>
-              <p className="truncate text-xs text-slate-500">
+              <p className="truncate text-xs text-muted-foreground">
                 {[clientName, quotation.fromCity && quotation.toCity ? `${quotation.fromCity} → ${quotation.toCity}` : '']
                   .filter(Boolean)
                   .join(' · ') || 'PDF preview powered by pdfcn & Forme'}
@@ -246,7 +246,7 @@ export function QuotationPdfModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+            className="rounded-lg p-1.5 text-muted-foreground/80 transition hover:bg-muted hover:text-muted-foreground"
             aria-label="Close PDF viewer"
           >
             <X className="h-5 w-5" />
@@ -254,10 +254,10 @@ export function QuotationPdfModal({
         </div>
 
         {/* Interactive Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-5 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted px-5 py-2.5">
           <div className="flex flex-wrap items-center gap-2">
             {/* Template Switch */}
-            <div className="inline-flex rounded-lg border border-slate-300 bg-white p-0.5">
+            <div className="inline-flex rounded-lg border border-input bg-card p-0.5">
               {([
                 { id: 'letter', label: 'Letter' },
                 { id: 'detailed', label: 'Detailed + CFT' },
@@ -268,8 +268,8 @@ export function QuotationPdfModal({
                   onClick={() => setTemplate(opt.id)}
                   className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
                     localSettings.template === opt.id
-                      ? 'bg-teal-700 text-white shadow-sm'
-                      : 'text-slate-600 hover:bg-slate-100'
+                      ? 'bg-primary text-white shadow-sm'
+                      : 'text-muted-foreground hover:bg-muted'
                   }`}
                 >
                   {opt.label}
@@ -287,7 +287,7 @@ export function QuotationPdfModal({
                 value={localSettings.theme}
                 onChange={(e) => setTheme(e.target.value as PdfThemeId)}
                 aria-label="PDF theme"
-                className="rounded-lg border border-slate-300 bg-white py-1.5 pl-6 pr-7 text-xs font-medium text-slate-700 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+                className="rounded-lg border border-input bg-card py-1.5 pl-6 pr-7 text-xs font-medium text-foreground/90 focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20"
               >
                 {PDF_THEME_OPTIONS.map((opt) => (
                   <option key={opt.id} value={opt.id}>
@@ -333,12 +333,12 @@ export function QuotationPdfModal({
         </div>
 
         {/* Live PDF Canvas */}
-        <div className="relative flex-1 bg-slate-200/80">
+        <div className="relative flex-1 bg-muted/80">
           {error ? (
             <div className="flex h-full flex-col items-center justify-center p-8 text-center">
-              <div className="max-w-md rounded-xl border border-rose-200 bg-white p-6 shadow-sm">
+              <div className="max-w-md rounded-xl border border-rose-200 bg-card p-6 shadow-sm">
                 <p className="text-sm font-semibold text-rose-700">Failed to render PDF</p>
-                <p className="mt-1 text-xs text-slate-600">{error}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{error}</p>
                 <Button
                   variant="secondary"
                   className="mt-4"
@@ -356,22 +356,22 @@ export function QuotationPdfModal({
               className="h-full w-full border-0"
             />
           ) : (
-            <div className="flex h-full flex-col items-center justify-center gap-3 text-slate-600">
-              <Loader2 className="h-7 w-7 animate-spin text-teal-700" />
+            <div className="flex h-full flex-col items-center justify-center gap-3 text-muted-foreground">
+              <Loader2 className="h-7 w-7 animate-spin text-primary" />
               <p className="text-sm font-medium">Generating quotation PDF...</p>
             </div>
           )}
 
           {loading && pdfUrl && (
-            <div className="pointer-events-none absolute right-4 top-4 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/95 px-3 py-1.5 text-xs font-medium text-slate-700 shadow-md">
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-teal-700" />
+            <div className="pointer-events-none absolute right-4 top-4 inline-flex items-center gap-2 rounded-full border border-border bg-card/95 px-3 py-1.5 text-xs font-medium text-foreground/90 shadow-md">
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
               Updating preview…
             </div>
           )}
         </div>
 
         {/* Action Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-white px-5 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-card px-5 py-3">
           <div>
             {quotation.status === 'Pending' && onConfirm && (
               <Button
@@ -436,8 +436,8 @@ function TogglePill({
       onClick={onClick}
       className={`rounded-full border px-2.5 py-1 text-xs font-medium transition ${
         active
-          ? 'border-teal-600 bg-teal-50 text-teal-800'
-          : 'border-slate-300 bg-white text-slate-500 hover:border-slate-400 hover:text-slate-700'
+          ? 'border-primary bg-accent text-primary'
+          : 'border-input bg-card text-muted-foreground hover:border-slate-400 hover:text-foreground/90'
       }`}
     >
       {label}

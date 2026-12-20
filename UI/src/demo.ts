@@ -256,6 +256,11 @@ export const demoState: AppState = {
     signatoryName: 'Rajesh Kumar',
     signatoryTitle: 'Authorised Signatory',
   },
+  appTheme: {
+    preset: 'teal',
+    mode: 'light',
+    radius: '0.5rem',
+  },
 };
 
 export const movementTypes = ['Local', 'Intercity', 'Office', 'International'];

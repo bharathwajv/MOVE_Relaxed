@@ -98,8 +98,8 @@ export default function Quotations({
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">Quotations</h1>
-          <p className="text-sm text-slate-500">{state.quotations.length} total</p>
+          <h1 className="text-xl font-semibold text-foreground">Quotations</h1>
+          <p className="text-sm text-muted-foreground">{state.quotations.length} total</p>
         </div>
         <Button onClick={() => newQuote()}>
           <Plus className="h-4 w-4" /> New quotation
@@ -113,12 +113,12 @@ export default function Quotations({
           ))}
         </Select>
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/80" />
           <TextInput value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search number or client" className="!pl-9 w-64" />
         </div>
       </div>
 
-      <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
         {filtered.length === 0 ? (
           <div className="p-6">
             <EmptyState title="No quotations" hint="Create your first quotation to get started." />
@@ -126,7 +126,7 @@ export default function Quotations({
         ) : (
           <>
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+            <thead className="bg-muted text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
                 <th className="px-5 py-3 font-medium">Number</th>
                 <th className="px-5 py-3 font-medium">Client</th>
@@ -137,21 +137,21 @@ export default function Quotations({
                 <th className="px-5 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-border">
               {paginatedQuotations.map((q) => {
                 const totals = quotationTotals(q);
                 return (
-                  <tr key={q.id} className="hover:bg-slate-50 transition-colors">
-                    <td className="px-5 py-3 font-medium text-teal-800">{q.number || '—'}</td>
-                    <td className="px-5 py-3 text-slate-700">
+                  <tr key={q.id} className="hover:bg-muted transition-colors">
+                    <td className="px-5 py-3 font-medium text-primary">{q.number || '—'}</td>
+                    <td className="px-5 py-3 text-foreground/90">
                       {(() => {
                         const c = clientById(q.clientId);
                         return c ? (c.type === 'B2B' ? c.businessName : c.name) : '—';
                       })()}
                     </td>
-                    <td className="px-5 py-3 text-slate-600">{q.fromCity} → {q.toCity}</td>
-                    <td className="px-5 py-3 text-slate-600">{formatDate(q.movementDate)}</td>
-                    <td className="px-5 py-3 font-medium text-slate-800">{formatINR(totals.gross)}</td>
+                    <td className="px-5 py-3 text-muted-foreground">{q.fromCity} → {q.toCity}</td>
+                    <td className="px-5 py-3 text-muted-foreground">{formatDate(q.movementDate)}</td>
+                    <td className="px-5 py-3 font-medium text-foreground">{formatINR(totals.gross)}</td>
                     <td className="px-5 py-3">
                       <Badge color={q.status === 'Confirmed' ? 'green' : q.status === 'Pending' ? 'amber' : 'red'}>
                         {q.status}
@@ -260,7 +260,7 @@ function ShareModal({
 }) {
   return (
     <Modal open={!!quotation} title={`Share ${quotation?.number ?? ''}`} onClose={onClose}>
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-muted-foreground">
         Choose how to send this quotation. Every share is recorded in the client's communication history.
       </p>
       <div className="mt-4 grid grid-cols-2 gap-3">
@@ -336,13 +336,13 @@ function QuotationWizard({
             onClick={() => { setError(''); setStep(i); }}
             className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
               i === step
-                ? 'bg-teal-700 text-white'
+                ? 'bg-primary text-white'
                 : i < step
-                  ? 'bg-teal-50 text-teal-800 hover:bg-teal-100'
-                  : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+                  ? 'bg-accent text-primary hover:bg-accent'
+                  : 'bg-muted text-muted-foreground hover:bg-muted'
             }`}
           >
-            <span className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] ${i <= step ? 'bg-white/25' : 'bg-slate-300 text-slate-600'}`}>
+            <span className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] ${i <= step ? 'bg-card/25' : 'bg-slate-300 text-muted-foreground'}`}>
               {i < step ? '✓' : i + 1}
             </span>
             {label}
@@ -357,12 +357,12 @@ function QuotationWizard({
               <ClientSearchSelect value={q.clientId} onChange={(clientId) => set({ clientId })} />
             </Field>
             <Field label="Quotation number">
-              <TextInput value={q.number || nextQuotationNumber()} readOnly className="bg-slate-50 text-slate-500" />
+              <TextInput value={q.number || nextQuotationNumber()} readOnly className="bg-muted text-muted-foreground" />
             </Field>
             <Field label="Quotation date">
               <TextInput type="date" value={q.date} onChange={(e) => set({ date: e.target.value })} />
             </Field>
-            <p className="text-xs text-slate-500 sm:col-span-2">
+            <p className="text-xs text-muted-foreground sm:col-span-2">
               Only the client is required. Everything else is optional and can be filled later.
             </p>
           </div>
@@ -429,7 +429,7 @@ function QuotationWizard({
 
         {step === 2 && (
           <div>
-            <div className="rounded-xl border border-teal-200 bg-teal-50 p-4">
+            <div className="rounded-xl border border-primary/30 bg-accent p-4">
               <Field label="Total CFT (enter manually)">
                 <TextInput
                   type="number"
@@ -440,7 +440,7 @@ function QuotationWizard({
                   className="!max-w-40"
                 />
               </Field>
-              <p className="mt-2 text-xs text-teal-900">
+              <p className="mt-2 text-xs text-accent-foreground">
                 Enter the total volume yourself. The suggested vehicle below updates automatically and stays editable.
                 The itemised list is optional — use it only if you want a per-item breakup.
               </p>
@@ -448,7 +448,7 @@ function QuotationWizard({
 
             <div className="mt-4 grid gap-4 sm:grid-cols-3">
               <Field label="Suggested vehicle">
-                <div className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-sm text-teal-900">
+                <div className="rounded-lg border border-primary/30 bg-accent px-3 py-2 text-sm text-accent-foreground">
                   {suggested ? `${suggested.name} (${suggested.capacityCft} CFT)` : 'Add vehicle types in Admin'}
                 </div>
               </Field>
@@ -468,20 +468,20 @@ function QuotationWizard({
             </div>
             {chosen && cft > 0 && (
               <div className="mt-2">
-                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
                   <div
-                    className={`h-full rounded-full transition-all ${utilizationPct(cft, chosen.capacityCft) > 100 ? 'bg-rose-500' : 'bg-teal-600'}`}
+                    className={`h-full rounded-full transition-all ${utilizationPct(cft, chosen.capacityCft) > 100 ? 'bg-rose-500' : 'bg-primary'}`}
                     style={{ width: `${Math.min(100, utilizationPct(cft, chosen.capacityCft))}%` }}
                   />
                 </div>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-muted-foreground">
                   Utilization: {utilizationPct(cft, chosen.capacityCft)}% ({cft.toFixed(1)} / {chosen.capacityCft} CFT)
                 </p>
               </div>
             )}
 
-            <details className="mt-5 rounded-lg border border-slate-200 p-4">
-              <summary className="cursor-pointer text-sm font-medium text-slate-700">
+            <details className="mt-5 rounded-lg border border-border p-4">
+              <summary className="cursor-pointer text-sm font-medium text-foreground/90">
                 Optional: itemised inventory ({linesCft.toFixed(1)} CFT from {q.lines.length} rows)
               </summary>
               <div className="mt-3 space-y-2">
@@ -519,13 +519,13 @@ function QuotationWizard({
                         onChange={(e) => set({ lines: q.lines.map((l) => (l.id === line.id ? { ...l, cftEach: +e.target.value } : l)) })}
                       />
                     </div>
-                    <div className="col-span-1 text-right text-sm font-medium text-slate-700">
+                    <div className="col-span-1 text-right text-sm font-medium text-foreground/90">
                       {(line.qty * line.cftEach).toFixed(1)}
                     </div>
                     <div className="col-span-1 text-right">
                       <button
                         onClick={() => set({ lines: q.lines.filter((l) => l.id !== line.id) })}
-                        className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                        className="rounded p-1 text-muted-foreground/80 hover:bg-rose-50 hover:text-rose-600"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -538,7 +538,7 @@ function QuotationWizard({
                 >
                   <Plus className="h-4 w-4" /> Add item row
                 </Button>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-muted-foreground">
                   Itemised total: {linesCft.toFixed(1)} CFT. This is only used when the manual total above is empty.
                 </p>
               </div>
@@ -549,8 +549,8 @@ function QuotationWizard({
         {step === 3 && (
           <div>
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-slate-800">Pricing</h3>
-              <div className="flex rounded-lg border border-slate-300 bg-white p-0.5">
+              <h3 className="text-sm font-semibold text-foreground">Pricing</h3>
+              <div className="flex rounded-lg border border-input bg-card p-0.5">
                 {(['lump', 'breakup'] as const).map((m) => (
                   <button
                     key={m}
@@ -558,7 +558,7 @@ function QuotationWizard({
                       ? state.particulars.map((p) => ({ id: uid(), particular: p.name, amount: p.defaultAmount }))
                       : q.breakup })}
                     className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
-                      q.pricingMode === m ? 'bg-teal-700 text-white' : 'text-slate-600 hover:bg-slate-100'
+                      q.pricingMode === m ? 'bg-primary text-white' : 'text-muted-foreground hover:bg-muted'
                     }`}
                   >
                     {m === 'lump' ? 'Lump sum' : 'Itemised breakup'}
@@ -591,7 +591,7 @@ function QuotationWizard({
                     <div className="col-span-2 text-right">
                       <button
                         onClick={() => set({ breakup: q.breakup.filter((x) => x.id !== b.id) })}
-                        className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                        className="rounded p-1 text-muted-foreground/80 hover:bg-rose-50 hover:text-rose-600"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -617,31 +617,31 @@ function QuotationWizard({
                 <TextInput type="number" min={0} value={q.advance} onChange={(e) => set({ advance: +e.target.value })} />
               </Field>
             </div>
-            <div className="mt-4 rounded-xl bg-slate-50 p-4 text-sm">
-              <div className="flex justify-between py-0.5 text-slate-600">
+            <div className="mt-4 rounded-xl bg-muted p-4 text-sm">
+              <div className="flex justify-between py-0.5 text-muted-foreground">
                 <span>Sub total</span><span>{formatINR(totals.subTotal)}</span>
               </div>
               {totals.floorCharge > 0 && (
-                <div className="flex justify-between py-0.5 text-slate-600">
+                <div className="flex justify-between py-0.5 text-muted-foreground">
                   <span>Floor charges ({totals.floorCount} floors × {formatINR(q.perFloorRate)})</span>
                   <span>{formatINR(totals.floorCharge)}</span>
                 </div>
               )}
               {totals.discount > 0 && (
-                <div className="flex justify-between py-0.5 text-slate-600">
+                <div className="flex justify-between py-0.5 text-muted-foreground">
                   <span>Discount</span><span>− {formatINR(totals.discount)}</span>
                 </div>
               )}
-              <div className="flex justify-between py-0.5 text-slate-600">
+              <div className="flex justify-between py-0.5 text-muted-foreground">
                 <span>GST ({q.gstPercent}%)</span><span>{formatINR(totals.gst)}</span>
               </div>
-              <div className="mt-1 flex justify-between border-t border-slate-200 pt-2 font-semibold text-slate-900">
+              <div className="mt-1 flex justify-between border-t border-border pt-2 font-semibold text-foreground">
                 <span>Gross total</span><span>{formatINR(totals.gross)}</span>
               </div>
-              <div className="flex justify-between py-0.5 text-slate-600">
+              <div className="flex justify-between py-0.5 text-muted-foreground">
                 <span>Balance after advance</span><span>{formatINR(totals.balance)}</span>
               </div>
-              <p className="mt-2 text-xs italic text-slate-500">{amountInWords(totals.gross)}</p>
+              <p className="mt-2 text-xs italic text-muted-foreground">{amountInWords(totals.gross)}</p>
             </div>
           </div>
         )}
@@ -651,8 +651,8 @@ function QuotationWizard({
             <Field label="Terms & conditions">
               <TextArea rows={5} value={q.terms} onChange={(e) => set({ terms: e.target.value })} />
             </Field>
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
-              <h3 className="text-sm font-semibold text-slate-800">Review</h3>
+            <div className="rounded-xl border border-border bg-muted p-4 text-sm text-foreground/90">
+              <h3 className="text-sm font-semibold text-foreground">Review</h3>
               <div className="mt-2 grid gap-1 sm:grid-cols-2">
                 <span>Client: {(() => {
                   const c = state.clients.find((x) => x.id === q.clientId);
@@ -674,7 +674,7 @@ function QuotationWizard({
       </div>
 
       {error && <p className="rounded-lg bg-rose-50 px-4 py-2 text-sm text-rose-700">{error}</p>}
-      <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+      <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
         <Button variant="secondary" onClick={onClose}>Cancel</Button>
         <div className="flex gap-2">
           {step > 0 && (

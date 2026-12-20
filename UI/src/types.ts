@@ -5,6 +5,15 @@ export type JobStatus = 'Pending' | 'Confirmed' | 'In Progress' | 'Completed' | 
 export type PricingMode = 'lump' | 'breakup';
 export type PdfThemeId = 'teal' | 'professional' | 'modern' | 'corporate' | 'forest' | 'minimal';
 export type PdfTemplateStyle = 'letter' | 'detailed';
+export type AppThemeId = 'teal' | 'blue' | 'emerald' | 'violet' | 'amber' | 'slate';
+export type AppThemeMode = 'light' | 'dark';
+export type AppThemeRadius = '0.25rem' | '0.5rem' | '0.75rem' | '1rem';
+
+export interface AppThemeSettings {
+  preset: AppThemeId;
+  mode: AppThemeMode;
+  radius: AppThemeRadius;
+}
 
 export interface PdfSettings {
   theme: PdfThemeId;
@@ -205,4 +214,5 @@ export interface AppState {
   jobs: Job[];
   communications: CommunicationLog[];
   pdfSettings: PdfSettings;
+  appTheme: AppThemeSettings;
 }

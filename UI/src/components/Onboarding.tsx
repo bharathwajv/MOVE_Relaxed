@@ -39,7 +39,7 @@ export default function Onboarding({ onDone, onBack }: Props) {
 
   return (
     <div className="flex min-h-screen">
-      <div className="hidden w-1/2 flex-col justify-between bg-teal-900 p-12 text-white lg:flex">
+      <div className="hidden w-1/2 flex-col justify-between bg-primary p-12 text-white lg:flex">
         <div className="flex items-center gap-3">
           <Truck className="h-8 w-8" />
           <span className="text-xl font-semibold">MoveRelaxed</span>
@@ -55,10 +55,10 @@ export default function Onboarding({ onDone, onBack }: Props) {
         </div>
         <p className="text-xs text-teal-300">© 2026 MoveRelaxed. All rights reserved.</p>
       </div>
-      <div className="flex w-full items-center justify-center bg-slate-50 px-4 py-10 lg:w-1/2">
+      <div className="flex w-full items-center justify-center bg-muted px-4 py-10 lg:w-1/2">
         <form onSubmit={submit} className="w-full max-w-md">
-          <h2 className="text-2xl font-semibold text-slate-900">Register your company</h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <h2 className="text-2xl font-semibold text-foreground">Register your company</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
             Set up your account in a minute. You can fine-tune everything later.
           </p>
           <div className="mt-6 space-y-4">
@@ -99,9 +99,9 @@ export default function Onboarding({ onDone, onBack }: Props) {
           <Button type="submit" className="mt-6 w-full">
             Create account
           </Button>
-          <p className="mt-4 text-center text-sm text-slate-500">
+          <p className="mt-4 text-center text-sm text-muted-foreground">
             Already registered?{' '}
-            <button type="button" onClick={onBack} className="font-medium text-teal-700 hover:underline">
+            <button type="button" onClick={onBack} className="font-medium text-primary hover:underline">
               Sign in
             </button>
           </p>

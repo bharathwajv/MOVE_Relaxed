@@ -332,6 +332,7 @@ All endpoints are tenant-scoped, Owner/Admin permission required (`admin.*` perm
 |---|---|---|
 | Company | `GET/PUT /admin/company` | name, logo (`logoUrl` / multipart upload), address, phones, email, website, GSTIN, PAN, tagline |
 | Bank | `GET/PUT /admin/bank` | accountName, bank, branch, accountNumber, accountType, ifsc, upi, QR image |
+| App Theme | `GET/PUT /admin/theme-settings` | `preset` (`teal`\|`blue`\|`emerald`\|`violet`\|`amber`\|`slate`), `mode` (`light`\|`dark`), `radius` (`0.25rem`\|`0.5rem`\|`0.75rem`\|`1rem`) |
 | PDF Template | `GET/PUT /admin/pdf-settings` | `theme` (`teal`\|`professional`\|`modern`\|`corporate`\|`forest`\|`minimal`), `template` (`letter`\|`detailed`), `showBreakup`, `showCftTable`, `showBankDetails`, `showUpiQr`, `showWatermark`, `watermarkText`, `introText`, `footerText`, `signatoryName`, `signatoryTitle` |
 | Vehicles | `GET/POST/PUT/DELETE /admin/vehicles` | name, capacityCft, coverOptions, active |
 | Categories | `GET/POST/DELETE /admin/item-categories` | name, sortOrder |
