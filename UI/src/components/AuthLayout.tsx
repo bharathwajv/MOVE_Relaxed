@@ -1,11 +1,8 @@
 import type { ReactNode } from 'react';
 import { Image as ImageIcon, Truck } from 'lucide-react';
 
-/**
- * Replace this URL (or place an image in `UI/public/auth-banner.png` and set '/auth-banner.png')
- * to display your custom artwork inside the right panel of Login & Register.
- */
-export const AUTH_ILLUSTRATION_URL = '';
+/** Artwork shown in the right panel of Login & Register. Served from `UI/public/images/truck.avif`. */
+export const AUTH_ILLUSTRATION_URL = '/images/truck.avif';
 
 export function AuthLayout({
   title,
