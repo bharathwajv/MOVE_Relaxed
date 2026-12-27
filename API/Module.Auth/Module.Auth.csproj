@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Module.Auth.Core\Module.Auth.Core.csproj"/>
+        <ProjectReference Include="..\Module.Auth.Infrastructure\Module.Auth.Infrastructure.csproj"/>
+    </ItemGroup>
+
+</Project>

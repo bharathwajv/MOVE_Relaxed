@@ -1,0 +1,28 @@
+---
+description: .NET and ASP.NET Core practices
+globs: "**/*.cs"
+alwaysApply: false
+---
+
+# .NET practices
+
+- Keep nullable reference types enabled. Fix warnings in the code you change.
+- Keep controllers thin. Map the request to a MediatR command or query and return a DTO.
+- Define interfaces in `{Module}.Core`. Implement them in `{Module}.Infrastructure`.
+- Use constructor injection. Register services in the module composition extension.
+- Async methods accept a `CancellationToken` and use the `Async` suffix. Await through the call stack.
+- Bind settings with the options pattern. Keep secrets out of source control.
+- Validate input at the API boundary before domain logic runs.
+- Return DTOs from endpoints. Keep EF entities inside the module.
+- Use `AsNoTracking()` for read queries. Save changes through the module `DbContext`.
+- Configure each entity in its own `IEntityTypeConfiguration<T>` file.
+- Use `IHttpClientFactory` for outbound HTTP.
+- Let unexpected exceptions reach the shared exception handler. Catch an exception when you add context or recover.
+- Cover domain rules with tests.
+
+```csharp
+public async Task<OrderDto> Handle(GetOrderQuery request, CancellationToken cancellationToken)
+{
+    return await orders.GetByIdAsync(request.Id, cancellationToken);
+}
+```

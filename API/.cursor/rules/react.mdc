@@ -1,0 +1,33 @@
+---
+description: React and TypeScript practices
+globs: "**/*.{tsx,jsx}"
+alwaysApply: false
+---
+
+# React practices
+
+- Use function components and hooks. Type props and state. Use a concrete type for every value.
+- Keep a component focused on one view. Move reused logic into a custom hook.
+- Colocate a component with its styles and tests.
+- Keep server data in the app's data-fetching layer. Keep UI state in the component that owns it.
+- Compute derived values during render. Use `useEffect` to stay in sync with something outside React.
+- Use a stable id as the list `key`.
+- Render loading, empty, and error states for every data view.
+- Use semantic elements, label every input, and keep keyboard access working.
+- Handle submit in one place. Show each field error next to that field.
+
+```tsx
+function OrderList({ orders }: { orders: Order[] }) {
+  if (orders.length === 0) return <p>No orders yet.</p>;
+
+  return (
+    <ul>
+      {orders.map((order) => (
+        <li key={order.id}>{order.name}</li>
+      ))}
+    </ul>
+  );
+}
+```
+
+If the app has no chosen router, data-fetching library, or state approach, stop and ask before adding one.

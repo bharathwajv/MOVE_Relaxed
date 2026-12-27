@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <RootNamespace>Module.AI.Infrastructure</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Module.AI.Core\Module.AI.Core.csproj" />
+        <ProjectReference Include="..\Niro.AI\Niro.AI.Dummy\Niro.AI.Dummy.csproj" />
+        <ProjectReference Include="..\Niro.AI\Niro.AI.OpenAI\Niro.AI.OpenAI.csproj" />
+        <ProjectReference Include="..\Niro.AI\Niro.AI.Gemini\Niro.AI.Gemini.csproj" />
+        <ProjectReference Include="..\Niro.AI\Niro.AI.Anthropic\Niro.AI.Anthropic.csproj" />
+        <ProjectReference Include="..\Niro.AI\Niro.AI.DeepSeek\Niro.AI.DeepSeek.csproj" />
+        <ProjectReference Include="..\Niro.AI\Niro.AI.Jev\Niro.AI.Jev.csproj" />
+        <ProjectReference Include="..\Shared.Core\Shared.Core.csproj" />
+    </ItemGroup>
+
+</Project>

@@ -1,0 +1,38 @@
+---
+description: Template modular monolith — architecture and when to stop and ask
+alwaysApply: true
+---
+
+# Template Project
+
+This repository is a starter modular monolith. Copy it to create other products. Follow the structure already in the template. Sample feature modules are examples of that structure.
+
+## Layout
+
+- `Template.API` hosts the app and registers every module.
+- `Shared.Core`, `Shared.Models`, and `Shared.Infrastructure` hold cross-cutting code only.
+- Each feature is three projects:
+  - `{Module}.Core` — entities, interfaces, commands, and queries
+  - `{Module}.Infrastructure` — EF Core and external services
+  - `{Module}` — composition and controllers
+- Routes use `/api/{module}/[controller]`.
+- Use CQRS with MediatR, EF Core with a schema per module, and OpenAPI for the public API.
+
+## Module boundaries
+
+- Keep modules independent. Call another module only through a public contract.
+- Register each new module in `Template.API` the same way existing modules are registered.
+- Put each entity configuration in its own `IEntityTypeConfiguration<T>` file.
+
+## Stop and ask
+
+Stop and ask before writing code when an architectural choice is not already settled by this template. State the options and a recommendation, then wait for an answer.
+
+Ask about:
+
+- A new module versus extending an existing one
+- Cross-module calls and shared types
+- API shape, auth, or tenancy changes
+- Persistence, schema, or migration approach
+- A library or pattern this template does not already use
+- React app structure, routing, data fetching, or state management
