@@ -1,3 +1,9 @@
-/.DS_Store
-UI/node_modules
-UI/dist
+.DS_Store
+Thumbs.db
+
+# UI (also covered by UI/.gitignore)
+UI/node_modules/
+UI/dist/
+UI/.env
+UI/.env.*
+!UI/.env.example
