@@ -12,7 +12,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
-using Module.AI;
 using Module.Auth;
 using Module.Common;
 using Module.Extensions;
@@ -38,7 +37,6 @@ public class Startup
         services.AddSharedInfrastructure(Configuration);
         services.AddCommonModule(Configuration);
         services.AddAuthModule(Configuration);
-        services.AddAiModule(Configuration);
 
         // Register Hangfire
         services.AddHangfire(configuration => configuration

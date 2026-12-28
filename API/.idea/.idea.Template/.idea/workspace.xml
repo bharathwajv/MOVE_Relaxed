@@ -13,10 +13,7 @@
     <configurations />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="9f43009d-4743-4dcb-ba02-cb3cc204a815" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.Template/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.Template/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Niro.AI/Niro.UI" beforeDir="false" afterPath="$PROJECT_DIR$/Niro.AI/Niro.UI" afterDir="false" />
-    </list>
+    <list default="true" id="9f43009d-4743-4dcb-ba02-cb3cc204a815" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -26,7 +23,7 @@
     <option name="cachedIndexableFilesCount" value="154" />
   </component>
   <component name="Git.Settings">
-    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
   </component>
   <component name="GitHubPullRequestSearchHistory">{
   &quot;lastFilter&quot;: {
@@ -34,19 +31,15 @@
     &quot;assignee&quot;: &quot;bharathwajv&quot;
   }
 }</component>
-  <component name="GithubPullRequestsUISettings">{
-  &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;https://github.com/bharathwajv/Template.API.git&quot;,
-    &quot;accountId&quot;: &quot;b529d20d-3a84-451d-bd55-13196ad205cf&quot;
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/bharathwajv/MOVE_Relaxed.git",
+    "accountId": "b529d20d-3a84-451d-bd55-13196ad205cf"
   }
-}</component>
+}]]></component>
   <component name="HighlightingSettingsPerFile">
     <setting file="file://$PROJECT_DIR$/.ai/mcp/mcp.json" root0="FORCE_HIGHLIGHTING" />
     <setting file="file:///usr/local/share/dotnet/sdk/10.0.201/Sdks/Microsoft.NET.Sdk/Sdk/Sdk.targets" root0="FORCE_HIGHLIGHTING" />
-    <setting file="mock:///Users/bharathwajvasudevan/Documents/repos/Dotnet/Template.API/Module.Auth.Infrastructure/Persistence/Repositories/UserRepository.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///Users/bharathwajvasudevan/Documents/repos/Dotnet/Template.API/Shared.Infrastructure/Extensions/ServiceCollectionExtensions.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///Users/bharathwajvasudevan/Documents/repos/Dotnet/Template.API/Shared.Models/AppConstants.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///Users/bharathwajvasudevan/Documents/repos/Dotnet/Template.API/Template.API/appsettings.json" root0="FORCE_HIGHLIGHTING" />
   </component>
   <component name="McpProjectServerCommands">
     <commands />
@@ -181,6 +174,7 @@
       <workItem from="1790273075570" duration="1749000" />
       <workItem from="1790362091914" duration="1747000" />
       <workItem from="1798046896259" duration="872000" />
+      <workItem from="1798362481312" duration="604000" />
     </task>
     <task id="LOCAL-00001" summary="updated all nuget packages">
       <option name="closed" value="true" />
